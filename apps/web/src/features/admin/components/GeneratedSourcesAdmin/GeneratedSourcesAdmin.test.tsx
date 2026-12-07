@@ -146,7 +146,7 @@ describe('GeneratedSourcePanel: cruzada de hoje (feature 066)', () => {
     expect(term('Grade')).toHaveTextContent('11 × 11')
     expect(term('Dificuldade')).toHaveTextContent('Médio')
     expect(term('Palavras')).toHaveTextContent('4')
-    expect(term('Chamadas restantes')).toHaveTextContent('2 de 3')
+    expect(term('Chamadas restantes')).toHaveTextContent('2 de 6')
     const across = screen.getByRole('table', { name: 'Horizontais' })
     expect(
       within(across)
@@ -180,7 +180,7 @@ describe('GeneratedSourcePanel: cruzada de hoje (feature 066)', () => {
         'Ela sai do site para todos. As chamadas de hoje acabaram: o dia ficará sem cruzada.',
       ),
     ).toBeInTheDocument()
-    expect(term('Chamadas restantes')).toHaveTextContent('0 de 3')
+    expect(term('Chamadas restantes')).toHaveTextContent('0 de 6')
   })
 
   it.each([
@@ -276,7 +276,7 @@ describe('GeneratedSourcePanel: cruzada de hoje (feature 066)', () => {
   it('sem cruzada hoje, só chamadas e o aviso', async () => {
     const { container } = setup({}, view({ today: null }))
     expect(screen.getByText('Sem cruzada hoje.')).toBeInTheDocument()
-    expect(term('Chamadas restantes')).toHaveTextContent('2 de 3')
+    expect(term('Chamadas restantes')).toHaveTextContent('2 de 6')
     expect(screen.queryByText('Grade', { selector: 'dt' })).toBeNull()
     expect(screen.queryByRole('table')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Descartar' })).toBeNull()
