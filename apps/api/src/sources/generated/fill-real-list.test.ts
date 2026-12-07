@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildIndex, generateGrid, refillRegion } from './fill'
+import { buildIndex, generateGrid, refillRegion, swapWords } from './fill'
 import { seededRandom } from './layout'
 import { loadWordList } from './words/word-list'
 
@@ -42,5 +42,38 @@ describe('generateGrid com a lista real', () => {
         letters.set(`${r},${c}`, letter)
       })
     })
+  })
+
+  it('troca uma palavra por vez, até o teto, sem trazer de volta as recusadas (068)', async () => {
+    const words = await loadWordList()
+    const grid = generateGrid({
+      size: 11,
+      words,
+      maxBand: 3,
+      random: seededRandom(7),
+      clock: () => new Date(0),
+      maxTemplates: 200,
+    })!
+    const index = buildIndex(words, 7)
+    const failed = [0, 10, 20, 30]
+    const swap = (maxSwapped?: number) =>
+      swapWords(grid, failed, index, { random: seededRandom(1), maxSwapped })
+
+    const { words: after, changed } = swap()
+    expect(changed.length).toBeGreaterThan(0)
+    expect(changed.length).toBeLessThanOrEqual(14)
+    expect(changed).toEqual(after.flatMap((w, i) => (w.plain === grid.words[i]!.plain ? [] : [i])))
+    const refused = new Set(failed.map((i) => grid.words[i]!.plain))
+    for (const i of changed) expect(refused.has(after[i]!.plain)).toBe(false)
+    const letters = new Map<string, string>()
+    grid.slots.forEach((slot, i) => {
+      slot.cells.forEach(([r, c], pos) => {
+        const letter = after[i]!.plain[pos]!
+        expect(letters.get(`${r},${c}`) ?? letter).toBe(letter)
+        letters.set(`${r},${c}`, letter)
+      })
+    })
+
+    expect(swap(0)).toEqual({ words: grid.words, changed: [] })
   })
 })

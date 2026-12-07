@@ -17,28 +17,23 @@ const answersIn = (prompt: string) =>
     .map((m) => ({ n: Number(m[1]), form: m[2]! }))
 
 type Reply = { status: number; body: unknown } | ((prompt: string) => unknown)
-const clues = (prompt: string, drop = 0) =>
-  chatCompletion(
-    JSON.stringify({
-      clues: answersIn(prompt)
-        .slice(drop)
-        .map(({ n }) => ({ n, clue: `Dica de exemplo ${n}` })),
-    }),
-  )
-const ok: Reply = (prompt) => clues(prompt)
-const incomplete: Reply = (prompt) => clues(prompt, 1)
-// A dica de número 1 repete a resposta (a primeira palavra do pedido).
-const echoFirst: Reply = (prompt) => {
-  const [first, ...rest] = answersIn(prompt)
-  return chatCompletion(
-    JSON.stringify({
-      clues: [
-        { n: first!.n, clue: `Isso é ${first!.form}` },
-        ...rest.map(({ n }) => ({ n, clue: `Dica de exemplo ${n}` })),
-      ],
-    }),
-  )
-}
+type Answer = { n: number; form: string }
+// Resposta do modelo com as opções que `optionsOf` der a cada palavra pedida.
+const reply =
+  (optionsOf: (answer: Answer, at: number) => { style?: string; clue: string }[]): Reply =>
+  (prompt) =>
+    chatCompletion(
+      JSON.stringify({
+        clues: answersIn(prompt).map((a, at) => ({ n: a.n, options: optionsOf(a, at) })),
+      }),
+    )
+const fine = ({ n }: Answer) => [{ style: 'direta', clue: `Dica de exemplo ${n}` }]
+const ok = reply(fine)
+// A dica da primeira palavra pedida repete a resposta.
+const echoFirst = reply((a, at) => (at === 0 ? [{ clue: `Isso é ${a.form}` }] : fine(a)))
+const echoAll = reply((a) => [{ clue: `Isso é ${a.form}` }])
+const garbage: Reply = () => chatCompletion('não sou json')
+const down: Reply = { status: 503, body: {} }
 
 let words: WordEntry[]
 
@@ -51,7 +46,7 @@ function setup(replies: Reply[], overrides: Partial<GeneratedSourceOptions> = {}
     const body = JSON.parse(String(init.body)) as { messages: { content: string }[] }
     const prompt = body.messages[1]!.content
     prompts.push(prompt)
-    const reply = replies.shift() ?? incomplete
+    const reply = replies.shift() ?? echoAll
     if (typeof reply === 'function')
       return new Response(JSON.stringify(reply(prompt)), { status: 200 })
     return new Response(JSON.stringify(reply.body), { status: reply.status })
@@ -66,7 +61,7 @@ function setup(replies: Reply[], overrides: Partial<GeneratedSourceOptions> = {}
       settingsReads++
       return settings
     },
-    reserveCall: async () => ++reserved <= 3,
+    reserveCall: async () => ++reserved <= 6,
     recentAnswers: async () => [],
     loadWords: async () => (words ??= await loadWordList()),
     ...overrides,
@@ -93,7 +88,7 @@ async function run(source: ReturnType<typeof setup>['source']): Promise<FetchPuz
   return listing.loadPuzzle()
 }
 
-describe('createGeneratedSource (features 064 e 065)', () => {
+describe('createGeneratedSource (features 064, 065 e 068)', () => {
   it('não busca por data: só a coleta gera', async () => {
     const { source, calls } = setup([ok])
     expect(source.onDemand).toBe(false)
@@ -101,8 +96,8 @@ describe('createGeneratedSource (features 064 e 065)', () => {
     expect(calls()).toBe(0)
   })
 
-  it('dicas incompletas e depois completas: 2 chamadas, grade densa no tamanho e dificuldade lidos', async () => {
-    const env = setup([incomplete, ok])
+  it('dica recusada e depois aceita: 2 chamadas, grade densa no tamanho e dificuldade lidos', async () => {
+    const env = setup([echoFirst, ok])
     env.settings.gridSize = 13
     env.settings.difficulty = 'hard'
     const result = await run(env.source)
@@ -118,21 +113,36 @@ describe('createGeneratedSource (features 064 e 065)', () => {
     expect(blocks / (13 * 13)).toBeLessThanOrEqual(0.25)
   })
 
-  it('3 respostas incompletas: 3 chamadas e falha de formato', async () => {
-    const env = setup([incomplete, incomplete, incomplete, ok])
+  it('6 chamadas sem fechar: falha de formato', async () => {
+    const env = setup(Array<Reply>(6).fill(echoFirst))
     expect(await run(env.source)).toEqual({
       ok: false,
       reason: 'unexpected-format',
       detail: 'dicas incompletas',
     })
-    expect(env.calls()).toBe(3)
+    expect(env.calls()).toBe(6)
     expect(env.settingsReads()).toBe(1)
   })
 
-  it('3 falhas do serviço: falha de fonte fora do ar', async () => {
-    const down = { status: 503, body: {} }
-    const env = setup([down, down, down])
+  it('duas quedas seguidas encerram e deixam o resto das chamadas', async () => {
+    const env = setup([down, down, ok])
     expect(await run(env.source)).toMatchObject({ ok: false, reason: 'source-down' })
+    expect(env.calls()).toBe(2)
+  })
+
+  it('quedas alternadas com resposta não encerram', async () => {
+    const env = setup([down, echoFirst, down, ok])
+    expect(await run(env.source)).toMatchObject({ ok: true })
+    expect(env.calls()).toBe(4)
+  })
+
+  it('outro instante do mesmo dia começa com outra grade', async () => {
+    const first = setup([ok])
+    const later = setup([ok], { clock: () => new Date('2026-11-17T16:00:00Z') })
+    const again = setup([ok])
+    for (const env of [first, later, again]) await run(env.source)
+    expect(later.prompts[0]).not.toBe(first.prompts[0])
+    expect(again.prompts[0]).toBe(first.prompts[0])
   })
 
   it('grade que não fecha não reserva chamada nem chama o modelo', async () => {
@@ -161,62 +171,88 @@ describe('createGeneratedSource (features 064 e 065)', () => {
     expect(env.calls()).toBe(0)
   })
 
-  it('limite que acaba no meio: devolve a falha da última tentativa', async () => {
+  it('limite que acaba no meio: devolve a falha da última chamada', async () => {
     let left = 1
-    const env = setup([incomplete, ok], { reserveCall: async () => left-- > 0 })
-    expect(await run(env.source)).toMatchObject({
-      ok: false,
-      reason: 'unexpected-format',
-      detail: 'dicas incompletas',
-    })
+    const env = setup([echoFirst, ok], { reserveCall: async () => left-- > 0 })
+    expect(await run(env.source)).toMatchObject({ ok: false, detail: 'dicas incompletas' })
     expect(env.calls()).toBe(1)
   })
 })
 
-describe('reparo das dicas', () => {
-  it('troca a palavra sem dica boa e as vizinhas, e pede dica só das novas', async () => {
+describe('conserto da mesma grade (068)', () => {
+  it('na 1ª recusa pede outra dica só para a mesma palavra', async () => {
     const env = setup([echoFirst, ok])
     const result = await run(env.source)
+    const [refused] = answersIn(env.prompts[0]!)
+    expect(answersIn(env.prompts[1]!)).toEqual([refused])
+    expect(env.prompts[1]).toContain('Opções por palavra: 3')
+    expect(env.prompts[1]).toContain('foram recusadas')
     expect(env.calls()).toBe(2)
     expect(env.reserved()).toBe(2)
-    const first = answersIn(env.prompts[0]!)
-    const repair = answersIn(env.prompts[1]!)
-    // Só a região trocada vai no reparo, sem a palavra recusada e sem o aviso de repetição.
-    expect(repair.length).toBeGreaterThan(0)
-    expect(repair.length).toBeLessThan(first.length / 2)
-    expect(repair.map((a) => a.form)).not.toContain(first[0]!.form)
-    expect(env.prompts[1]).not.toContain('recusada')
-    if (!result.ok) throw new Error('deveria gerar')
-    const clues = result.puzzle.words.map((w) => w.clue)
-    expect(clues).not.toContain(`Isso é ${first[0]!.form}`)
-    expect(clues).toHaveLength(first.length)
+    expect(result.ok).toBe(true)
   })
 
-  it('registra os passos de cada tentativa, sem palavras nem dicas', async () => {
-    const lines: string[] = []
-    const env = setup([echoFirst, ok], { log: (line) => lines.push(line) })
-    await run(env.source)
-    expect(lines).toHaveLength(1)
-    expect(lines[0]).toMatch(
-      /^tentativa 1: dica inválida \(1 de \d+\) → troca local \(\d+ palavras\) → dicas ok → gravada$/,
-    )
-    const forms = answersIn(env.prompts.join('\n')).map((a) => a.form)
-    for (const form of forms) expect(lines[0]).not.toContain(` ${form}`)
-  })
-
-  it('reparo que também falha derruba a tentativa; a próxima usa outra grade', async () => {
-    const env = setup([echoFirst, echoFirst, ok])
+  it('na 2ª recusa troca a palavra e pede só as novas, guardando as outras dicas', async () => {
+    const env = setup([echoFirst, echoAll, ok])
     const result = await run(env.source)
-    expect(env.calls()).toBe(3)
-    if (!result.ok) throw new Error('deveria gerar na terceira chamada')
-    expect(env.prompts[2]).not.toEqual(env.prompts[0])
+    const first = answersIn(env.prompts[0]!)
+    const swapped = answersIn(env.prompts[2]!)
+    expect(swapped.length).toBeGreaterThan(0)
+    expect(swapped.length).toBeLessThanOrEqual(14)
+    expect(swapped.map((a) => a.form)).not.toContain(first[0]!.form)
+    expect(env.prompts[2]).not.toContain('foram recusadas')
+    if (!result.ok) throw new Error('deveria gerar')
+    expect(result.puzzle.words).toHaveLength(first.length)
   })
 
-  it('sem chamada sobrando para o reparo, a tentativa falha sem outro pedido', async () => {
-    let left = 1
-    const env = setup([echoFirst, ok], { reserveCall: async () => left-- > 0 })
-    expect(await run(env.source)).toMatchObject({ ok: false, detail: 'dica inválida' })
-    expect(env.calls()).toBe(1)
+  it('conteúdo inválido gasta a chamada, sem contar como recusa, e repete o pedido', async () => {
+    const env = setup([garbage, garbage, ok])
+    expect(await run(env.source)).toMatchObject({ ok: true })
+    expect(env.calls()).toBe(3)
+    expect(env.prompts[2]).toBe(env.prompts[0])
+  })
+})
+
+describe('duplo sentido (068)', () => {
+  const double = (a: Answer) => ({ style: 'duplo', clue: `Brincadeira ${a.n}` })
+  const played = (result: FetchPuzzleResult) => {
+    if (!result.ok) throw new Error('deveria gerar')
+    expect(JSON.stringify(result.puzzle)).not.toMatch(/"style"|duplo/)
+    return result.puzzle.words.filter((w) => w.clue.startsWith('Brincadeira')).length
+  }
+
+  it('entra no máximo uma, mesmo com todas marcadas', async () => {
+    expect(played(await run(setup([reply((a) => [double(a), ...fine(a)])]).source))).toBe(1)
+  })
+
+  it('a da 1ª chamada conta no conserto', async () => {
+    const start = reply((a, at) =>
+      at === 0 ? [double(a)] : at === 1 ? [{ clue: `Isso é ${a.form}` }] : fine(a),
+    )
+    const env = setup([start, reply((a) => [double(a), ...fine(a)])])
+    expect(played(await run(env.source))).toBe(1)
+    expect(env.calls()).toBe(2)
+  })
+
+  it('sem nenhuma, a cruzada sai do mesmo jeito', async () => {
+    expect(played(await run(setup([ok]).source))).toBe(0)
+  })
+})
+
+describe('log das chamadas (068)', () => {
+  it('mostra contagens, motivos e trocas, sem palavras nem dicas', async () => {
+    const lines: string[] = []
+    const env = setup([down, echoFirst, echoAll, ok], { log: (line) => lines.push(line) })
+    await run(env.source)
+    expect(lines).toEqual([
+      'chamada 1: HTTP 503',
+      expect.stringMatching(/^chamada 2: \d+ de \d+ dicas \(recusas: resposta na dica 1\)$/),
+      expect.stringMatching(
+        /^chamada 3: \d+ de \d+ dicas \(recusas: resposta na dica 1\) → troca \(\d+ palavras\)$/,
+      ),
+      expect.stringMatching(/^chamada 4: (\d+) de \1 dicas → gravada$/),
+    ])
+    expect(lines.join()).not.toMatch(/Isso é|Dica de exemplo/)
   })
 })
 
@@ -286,8 +322,8 @@ describe('createGeneratedSource para sem barulho', () => {
     expect(env.calls()).toBe(0)
   })
 
-  it('401: falha "refused" sem nova tentativa', async () => {
-    const env = setup([{ status: 401, body: {} }, ok])
+  it.each([400, 401, 404])('%i: falha "refused" sem nova tentativa', async (status) => {
+    const env = setup([{ status, body: {} }, ok])
     expect(await run(env.source)).toMatchObject({ ok: false, reason: 'refused' })
     expect(env.calls()).toBe(1)
   })

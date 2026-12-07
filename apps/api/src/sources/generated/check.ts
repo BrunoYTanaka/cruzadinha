@@ -10,7 +10,7 @@ import { todayInSaoPaulo } from '../../platform/lib/dates'
 import { requestClues } from './client'
 import { seededRandom, seedFrom } from './layout'
 import { buildCluePrompt } from './prompt'
-import { cleanClues } from './schema'
+import { cleanClues, describeRefusals } from './schema'
 import { loadWordList, wordsFor } from './words/word-list'
 
 const SAMPLES_DIR = new URL('../../../.source-samples/', import.meta.url)
@@ -35,7 +35,7 @@ async function main(): Promise<number> {
 
   // Só a chave e o modelo: o script não usa o banco, então não exige DATABASE_URL.
   const apiKey = process.env.DEEPSEEK_API_KEY?.trim()
-  const model = process.env.DEEPSEEK_MODEL?.trim() || 'deepseek-chat'
+  const model = process.env.DEEPSEEK_MODEL?.trim() || 'deepseek-flash'
   if (!apiKey) {
     console.error('DEEPSEEK_API_KEY não definida.')
     return 2
@@ -52,70 +52,60 @@ async function main(): Promise<number> {
   const random = seededRandom(seedFrom(date))
   const pool = wordsFor(await loadWordList(), { maxBand: MAX_BAND[level] })
   const picked = Array.from({ length: count }, () => pool[Math.floor(random() * pool.length)]!)
-  const answers = picked.map((word, i) => ({ n: i + 1, form: word.form }))
-  const messages = buildCluePrompt({ answers, difficulty: level })
+  const answers = picked.map((word, i) => ({ n: i + 1, form: word.form, plain: word.plain }))
+  const provider = { baseUrl: 'https://api.deepseek.com', model, apiKey }
 
-  const result = await requestClues({
-    provider: {
-      baseUrl: 'https://api.deepseek.com',
-      model,
-      apiKey,
-    },
-    messages,
-    fetch,
-  })
-  if (save && raw !== '') {
-    await mkdir(SAMPLES_DIR, { recursive: true })
-    const file = new URL(`generated-${date}-${level}.json`, SAMPLES_DIR)
-    await writeFile(file, raw)
+  // Um pedido, com o tempo da resposta: o limite do cliente é de 180 s (068, research R3).
+  async function ask(asked: typeof answers, repair: boolean, file: string) {
+    raw = ''
+    const started = Date.now()
+    const refused = repair ? asked.map((a) => a.n) : []
+    const result = await requestClues({
+      provider,
+      messages: buildCluePrompt({ answers: asked, difficulty: level, repair, refused }),
+      fetch,
+    })
+    const seconds = ((Date.now() - started) / 1000).toFixed(1)
+    if (save && raw !== '') {
+      await mkdir(SAMPLES_DIR, { recursive: true })
+      await writeFile(new URL(file, SAMPLES_DIR), raw)
+      console.log(`resposta salva em ${new URL(file, SAMPLES_DIR).pathname}`)
+    }
+    console.log(
+      `${asked.length} respostas em ${seconds}s${result.ok ? '' : `: ${result.kind} (${result.detail})`}`,
+    )
+    return result
+  }
+
+  const first = await ask(answers, false, `generated-${date}-${level}.json`)
+  if (!first.ok) return 1
+  if (save) {
     await writeFile(
       new URL(`generated-${date}-${level}-answers.json`, SAMPLES_DIR),
       JSON.stringify(answers, null, 2),
     )
-    console.log(`resposta salva em ${file.pathname}`)
   }
-  if (!result.ok) {
-    console.log(`falhou: ${result.kind} (${result.detail})`)
-    return 1
+  const { clues, pending, refusals } = cleanClues(first.items, answers)
+  console.log(
+    `${clues.size} de ${count} dicas (recusas: ${describeRefusals(refusals) || 'nenhuma'})`,
+  )
+  if (pending.length > 0) {
+    // Mesmo conserto da coleta: pede de novo só as que ficaram sem dica.
+    const subset = answers.filter((a) => pending.includes(a.n))
+    const again = await ask(subset, true, `generated-${date}-${level}-repair.json`)
+    if (!again.ok) return 1
+    const doubleUsed = [...clues.values()].some((c) => c.style === 'duplo')
+    const fixed = cleanClues(again.items, subset, { doubleUsed })
+    for (const [n, clue] of fixed.clues) clues.set(n, clue)
+    console.log(
+      `conserto: ${fixed.clues.size} de ${subset.length} (recusas: ${describeRefusals(fixed.refusals) || 'nenhuma'})`,
+    )
   }
-  const answersFull = picked.map((word, i) => ({ n: i + 1, form: word.form, plain: word.plain }))
-  let cleaned = cleanClues(result.items, answersFull)
-  console.log(`${count} respostas ${level}: ${cleaned.ok ? 'dicas ok' : cleaned.detail}`)
-  if (!cleaned.ok && cleaned.retry.length > 0) {
-    // Mesmo reparo da coleta: pede de novo só as dicas que falharam.
-    const { retry, valid } = cleaned
-    const subset = answersFull.filter((a) => retry.includes(a.n))
-    console.log(`reparo: ${subset.map((a) => `${a.n}.${a.form}`).join(', ')}`)
-    raw = ''
-    const again = await requestClues({
-      provider: { baseUrl: 'https://api.deepseek.com', model, apiKey },
-      messages: buildCluePrompt({ answers: subset, difficulty: level, repair: true }),
-      fetch,
-    })
-    if (save && raw !== '') {
-      await writeFile(new URL(`generated-${date}-${level}-repair.json`, SAMPLES_DIR), raw)
-    }
-    if (!again.ok) {
-      console.log(`reparo falhou: ${again.kind} (${again.detail})`)
-      return 1
-    }
-    const fixed = cleanClues(again.items, subset)
-    console.log(`reparo: ${fixed.ok ? 'dicas ok' : fixed.detail}`)
-    if (!fixed.ok) {
-      subset.forEach((a) => {
-        const clue = again.items.find((i) => i.n === a.n)?.clue
-        console.log(`  ${a.n}. ${a.form}: ${String(clue)}`)
-      })
-      return 1
-    }
-    const merged = new Map(valid)
-    subset.forEach((a, i) => merged.set(a.n, fixed.clues[i]!))
-    cleaned = { ok: true, clues: answersFull.map((a) => merged.get(a.n)!) }
+  for (const a of answers) {
+    const clue = clues.get(a.n)
+    console.log(`${a.n}. ${a.form}: ${clue ? `${clue.clue} [${clue.style}]` : '(sem dica)'}`)
   }
-  if (cleaned.ok) {
-    cleaned.clues.forEach((clue, i) => console.log(`${i + 1}. ${picked[i]!.form}: ${clue}`))
-  }
-  return cleaned.ok ? 0 : 1
+  return clues.size === count ? 0 : 1
 }
 
 process.exitCode = await main()

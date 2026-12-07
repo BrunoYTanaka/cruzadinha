@@ -49,7 +49,7 @@ describe('configuração das fontes geradas (US4)', () => {
   it('lê o padrão 11/medium, salva 13/hard e lê de volta', async () => {
     const before = (await call('GET', '/api/admin/generated', admin)).json()
     expect(before.sources).toEqual([
-      { source: 'casa', gridSize: 11, difficulty: 'medium', callsLeft: 3, today: null },
+      { source: 'casa', gridSize: 11, difficulty: 'medium', callsLeft: 6, today: null },
     ])
     const saved = await settings({ gridSize: 13, difficulty: 'hard' })
     expect(saved.statusCode).toBe(200)
@@ -94,7 +94,7 @@ describe('revisão e descarte da cruzada de hoje (US5)', () => {
     await storeCasa()
     await db.insert(rateLimitAttempts).values({ ...generationCallKey('casa', today()) })
     const view = (await call('GET', '/api/admin/generated', admin)).json().sources[0]
-    expect(view.callsLeft).toBe(2)
+    expect(view.callsLeft).toBe(5)
     expect(view.today).toMatchObject({ size: 9, discardable: true, blockedBy: null })
     const answers = buildCasaSample({
       source: 'casa',
@@ -127,7 +127,7 @@ describe('revisão e descarte da cruzada de hoje (US5)', () => {
     expect(response.json()).toEqual({ discarded: true })
     expect(await db.select().from(puzzles)).toHaveLength(0)
     const view = (await call('GET', '/api/admin/generated', admin)).json().sources[0]
-    expect(view).toMatchObject({ today: null, callsLeft: 2 })
+    expect(view).toMatchObject({ today: null, callsLeft: 5 })
   })
 
   it('recusa com progresso de conta (409, blockedBy progress)', async () => {

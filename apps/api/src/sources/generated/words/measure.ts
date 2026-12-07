@@ -11,10 +11,13 @@ const SIZES = [9, 11, 13, 15]
 const BANDS = { easy: 1, medium: 2, hard: 3 } as const
 
 const words = await loadWordList()
-console.log('tamanho dificuldade  fechadas  palavras(média/mín)  pretas%  tempo(média/máx)')
+console.log(
+  'tamanho dificuldade  fechadas  palavras(média/mín)  pretas%  tempo(média/máx)  alargadas',
+)
 for (const size of SIZES) {
   for (const [name, maxBand] of Object.entries(BANDS)) {
     let closed = 0
+    let widened = 0 // grades com palavra mais rara que a dificuldade (068, R5)
     const counts: number[] = []
     const blacks: number[] = []
     const times: number[] = []
@@ -31,6 +34,7 @@ for (const size of SIZES) {
       times.push(Date.now() - started)
       if (!grid) continue
       closed++
+      if (grid.words.some((w) => w.band > maxBand)) widened++
       counts.push(grid.words.length)
       blacks.push(grid.template.black.flat().filter(Boolean).length / (size * size))
     }
@@ -39,7 +43,8 @@ for (const size of SIZES) {
       `${String(size).padStart(7)} ${name.padEnd(11)} ${String(closed).padStart(5)}/${DAYS}` +
         `  ${mean(counts).toFixed(1).padStart(8)}/${Math.min(...counts, 999)}` +
         `  ${(mean(blacks) * 100).toFixed(1).padStart(10)}` +
-        `  ${(mean(times) / 1000).toFixed(1).padStart(9)}s/${(Math.max(...times) / 1000).toFixed(1)}s`,
+        `  ${(mean(times) / 1000).toFixed(1).padStart(9)}s/${(Math.max(...times) / 1000).toFixed(1)}s` +
+        `  ${String(widened).padStart(9)}`,
     )
   }
 }

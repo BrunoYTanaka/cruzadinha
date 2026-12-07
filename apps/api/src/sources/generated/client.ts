@@ -8,7 +8,7 @@ import { chatCompletionSchema, clueOutputSchema } from './schema'
 export type Provider = { baseUrl: string; model: string; apiKey: string | undefined }
 
 export type CluesResult =
-  | { ok: true; items: { n: unknown; clue: unknown }[] }
+  | { ok: true; items: unknown[] }
   | { ok: false; kind: 'no-credits' | 'refused' | 'bad-content' | 'down'; detail: string }
 
 const TIMEOUT_MS = 180_000
@@ -34,7 +34,9 @@ export async function requestClues(options: {
         messages: options.messages,
         response_format: { type: 'json_object' },
         temperature: 1.0,
-        max_tokens: 6000,
+        // 15 x 15: ~85 respostas com 2 opções. O raciocínio vem ligado por padrão e gastaria o limite.
+        max_tokens: 16_000,
+        thinking: { type: 'disabled' },
         stream: false,
       }),
       signal: AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS),
@@ -46,11 +48,11 @@ export async function requestClues(options: {
 
   const status = `HTTP ${response.status}`
   if (response.status === 402) return { ok: false, kind: 'no-credits', detail: status }
-  if (response.status === 401) return { ok: false, kind: 'refused', detail: status }
   if (response.status === 429 || response.status >= 500) {
     return { ok: false, kind: 'down', detail: status }
   }
-  if (!response.ok) return { ok: false, kind: 'bad-content', detail: status }
+  // Chave recusada, modelo aposentado ou pedido inválido: repetir daria o mesmo erro.
+  if (!response.ok) return { ok: false, kind: 'refused', detail: status }
   if (Number(response.headers.get('content-length') ?? 0) > MAX_BYTES) {
     return { ok: false, kind: 'bad-content', detail: 'corpo grande demais' }
   }

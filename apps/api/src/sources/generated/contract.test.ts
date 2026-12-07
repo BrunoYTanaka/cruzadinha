@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { requestClues } from './client'
 import { chatCompletionSchema, cleanClues } from './schema'
 
-// Constituição IV (research R8b, R12): resposta real do DeepSeek ao pedido de dicas, salva com
-// `source:check:generated --save` e reduzida (sem `id`, `usage` e `system_fingerprint`). As
+// Constituição IV (068, research R8): resposta real do DeepSeek ao pedido de dicas, salva com
+// `source:check:generated --save` e reduzida (20 respostas, sem `id`, `usage` e `system_fingerprint`). As
 // respostas pedidas estão em `deepseek-request-answers.json`. Se o formato do provedor mudar,
 // este teste é o primeiro a quebrar.
 const read = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')
@@ -14,7 +14,7 @@ const answers = JSON.parse(read('deepseek-request-answers.json')) as {
   form: string
   plain: string
 }[]
-const provider = { baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', apiKey: 'teste' }
+const provider = { baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash', apiKey: 'teste' }
 const fetch = (async () =>
   new Response(body, { status: 200 })) as unknown as typeof globalThis.fetch
 
@@ -24,7 +24,7 @@ describe('contrato DeepSeek (resposta real de dicas)', () => {
     expect(parsed.choices[0]?.finish_reason).toBe('stop')
   })
 
-  it('requestClues lê uma dica por resposta pedida', async () => {
+  it('requestClues lê um item por resposta pedida', async () => {
     const result = await requestClues({
       provider,
       messages: [{ role: 'user', content: 'pedido' }],
@@ -34,22 +34,20 @@ describe('contrato DeepSeek (resposta real de dicas)', () => {
     expect(result.items).toHaveLength(answers.length)
   })
 
-  it('cleanClues aceita as dicas reais válidas e recusa a que traz a resposta', async () => {
+  it('cleanClues aprova uma dica por resposta, com 2 opções e estilos conhecidos', async () => {
     const result = await requestClues({
       provider,
       messages: [{ role: 'user', content: 'pedido' }],
       fetch,
     })
     if (!result.ok) throw new Error('resposta recusada')
-    // Na resposta real, a dica de "tragam" repete a palavra: a tentativa inteira cai (FR-010).
-    const first = cleanClues(result.items, answers)
-    expect(first).toMatchObject({ ok: false, detail: 'dica inválida' })
-    expect(!first.ok && first.retry).toEqual([answers.find((a) => a.form === 'tragam')!.n])
-    const rest = answers.filter((a) => a.form !== 'tragam')
-    const cleaned = cleanClues(
-      result.items.filter((i) => i.n !== answers.find((a) => a.form === 'tragam')!.n),
-      rest,
-    )
-    expect(cleaned.ok && cleaned.clues).toHaveLength(rest.length)
+    for (const item of result.items) {
+      const style = expect.stringMatching(/^(direta|humor|duplo)$/)
+      const option = { style, clue: expect.any(String) }
+      expect(item).toEqual({ n: expect.any(Number), options: [option, option] })
+    }
+    const { clues, pending } = cleanClues(result.items, answers)
+    expect(pending).toEqual([])
+    expect([...clues.values()].filter((c) => c.style === 'duplo').length).toBeLessThanOrEqual(1)
   })
 })

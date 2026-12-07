@@ -35,12 +35,15 @@ export function chatCompletion(content: string, finishReason = 'stop') {
   }
 }
 
-/** Conteúdo do modelo com uma dica inventada por número, de 1 a `count`. */
+/** Conteúdo do modelo com duas opções inventadas por número, de 1 a `count`. */
 export const sampleClues = (count = 2) =>
   JSON.stringify({
     clues: Array.from({ length: count }, (_, i) => ({
       n: i + 1,
-      clue: `Dica de exemplo ${i + 1}`,
+      options: [
+        { style: 'direta', clue: `Dica de exemplo ${i + 1}` },
+        { style: 'direta', clue: `Outra dica de exemplo ${i + 1}` },
+      ],
     })),
   })
 

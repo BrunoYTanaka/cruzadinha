@@ -9,14 +9,14 @@ import { todayInSaoPaulo } from '../../platform/lib/dates'
 import type { EditionListing, FetchPuzzleResult, PuzzleSource } from '../types'
 import { isBlockedAnswer } from './blocklist'
 import { requestClues, type Provider } from './client'
-import { buildIndex, generateGrid, refillRegion, type FilledGrid } from './fill'
+import { buildIndex, generateGrid, swapWords, type FilledGrid } from './fill'
 import { seededRandom, seedFrom, toPuzzle } from './layout'
 import { plain } from './normalize'
 import { buildCluePrompt } from './prompt'
-import { cleanClues } from './schema'
+import { cleanClues, describeRefusals, type Clue } from './schema'
 import { loadWordList, type Band, type WordEntry } from './words/word-list'
 
-// Features 064 e 065: fonte cuja cruzada a coleta gera. O código preenche uma grade densa com a
+// Features 064, 065 e 068: fonte cuja cruzada a coleta gera. O código preenche uma grade densa com a
 // lista de palavras e o modelo de linguagem só escreve as dicas (research R9). Serve a qualquer
 // fonte gerada; só muda o provedor. Nunca gera fora da coleta: sem busca por data.
 
@@ -29,11 +29,11 @@ export type GeneratedSourceOptions = {
   clock?: Clock
   /** Configuração do painel, lida uma vez por geração (FR-020). */
   readSettings: () => Promise<GeneratedSettings>
-  /** Reserva uma chamada do dia antes de sair (limite de 3 por fonte e dia, entre execuções). */
+  /** Reserva uma chamada do dia antes de sair (limite por fonte e dia, entre execuções). */
   reserveCall: (date: string) => Promise<boolean>
   /** Respostas da mesma fonte nos últimos 30 dias; só as de 5 letras ou mais ficam de fora da grade. */
   recentAnswers: (today: string) => Promise<string[]>
-  /** Uma linha de diagnóstico por tentativa (passos e contagens, nunca palavras nem dicas). */
+  /** Uma linha de diagnóstico por chamada (contagens e motivos, nunca palavras nem dicas). */
   log?: (line: string) => void
   /** Lista de palavras; os testes passam uma inventada. */
   loadWords?: () => Promise<WordEntry[]>
@@ -45,42 +45,22 @@ const MAX_BAND: Record<Difficulty, Band> = { easy: 1, medium: 2, hard: 3 }
 const MIN_RECENT_LENGTH = 5
 const MAX_SLOT = 7
 
-const answersOf = (grid: FilledGrid) =>
-  grid.words.map((word, i) => ({ n: i + 1, form: word.form, plain: word.plain }))
+/** Preenchimentos tentados antes de desistir; não gastam chamada. */
+const FILL_ATTEMPTS = 3
+/** Quedas seguidas que encerram a execução e deixam o resto das chamadas para a próxima do dia. */
+const MAX_DOWNS = 2
+/** Recusas da mesma palavra antes de trocá-la. */
+const REFUSALS_TO_SWAP = 2
+
+const invalid = (detail: string): FetchPuzzleResult => ({
+  ok: false,
+  reason: 'unexpected-format',
+  detail,
+})
 
 export function createGeneratedSource(options: GeneratedSourceOptions): PuzzleSource {
   const fetch = options.fetch ?? globalThis.fetch
   const clock = options.clock ?? systemClock
-
-  // Um pedido de dicas. `stop` encerra a coleta (sem créditos, chave recusada); `failure` falha só
-  // a tentativa.
-  async function askClues(
-    apiKey: string,
-    answers: readonly { n: number; form: string }[],
-    difficulty: Difficulty,
-    repair = false,
-  ): Promise<{
-    items?: { n: unknown; clue: unknown }[]
-    stop?: FetchPuzzleResult
-    failure?: FetchPuzzleResult
-  }> {
-    const result = await requestClues({
-      provider: { ...options.provider, apiKey },
-      messages: buildCluePrompt({ answers, difficulty, repair }),
-      fetch,
-    })
-    if (result.ok) return { items: result.items }
-    if (result.kind === 'no-credits') return { stop: skip('sem créditos') }
-    if (result.kind === 'refused')
-      return { stop: { ok: false, reason: 'refused', detail: result.detail } }
-    return {
-      failure: {
-        ok: false,
-        reason: result.kind === 'down' ? 'source-down' : 'unexpected-format',
-        detail: result.detail,
-      },
-    }
-  }
 
   async function generate(today: string): Promise<FetchPuzzleResult> {
     if (!options.enabled) return skip('geração desligada')
@@ -94,122 +74,96 @@ export function createGeneratedSource(options: GeneratedSourceOptions): PuzzleSo
     const words = (await (options.loadWords ?? loadWordList)()).filter(
       (w) => !recent.has(w.plain) && !isBlockedAnswer(w.plain),
     )
-    let failure: FetchPuzzleResult = {
-      ok: false,
-      reason: 'unexpected-format',
-      detail: 'nenhuma tentativa',
+    // Com o instante, uma coleta depois de falha ou descarte no mesmo dia começa com outra grade.
+    const random = seededRandom(seedFrom(`${today}:${clock().getTime()}`))
+    let grid: FilledGrid | null = null
+    for (let attempt = 0; attempt < FILL_ATTEMPTS && !grid; attempt++) {
+      grid = generateGrid({
+        size,
+        words,
+        maxBand: MAX_BAND[difficulty],
+        random,
+        clock,
+        maxSlot: MAX_SLOT,
+      })
     }
-    let reserved = 0
+    if (!grid) return invalid('grade não preenchida')
 
-    for (let attempt = 1; attempt <= GENERATION_DAILY_CALLS; attempt++) {
-      // Diagnóstico sem palavras nem dicas: só os passos da tentativa (vai para o log da coleta).
-      const steps: string[] = []
-      try {
-        // Preencher não gasta chamada: só uma grade fechada reserva uma (FR-009).
-        let grid = generateGrid({
-          size,
-          words,
-          maxBand: MAX_BAND[difficulty],
-          random: seededRandom(seedFrom(`${today}:${attempt}`)),
-          clock: () => clock(),
-          maxSlot: MAX_SLOT,
-        })
-        if (!grid) {
-          steps.push('grade não preenchida')
-          failure = { ok: false, reason: 'unexpected-format', detail: 'grade não preenchida' }
-          continue
+    // Uma grade só, consertada até não faltar dica ou acabarem as chamadas (068, data-model.md).
+    // Dicas e recusas são pelo número da palavra e somem quando a palavra é trocada.
+    const clues = new Map<number, Clue>()
+    const refusals = new Map<number, number>()
+    const banned = new Set<string>()
+    let downs = 0
+    let failure = invalid('dicas incompletas')
+
+    for (let call = 1; call <= GENERATION_DAILY_CALLS; call++) {
+      if (!(await options.reserveCall(today))) return call === 1 ? skip('limite do dia') : failure
+      const log = (text: string) => options.log?.(`chamada ${call}: ${text}`)
+      const asked = grid.words
+        .map((word, i) => ({ n: i + 1, form: word.form, plain: word.plain }))
+        .filter((a) => !clues.has(a.n))
+      const result = await requestClues({
+        provider: { ...options.provider, apiKey },
+        messages: buildCluePrompt({
+          answers: asked,
+          difficulty,
+          repair: clues.size > 0 || refusals.size > 0,
+          refused: asked.filter((a) => refusals.has(a.n)).map((a) => a.n),
+        }),
+        fetch,
+      })
+      if (!result.ok) {
+        log(result.detail)
+        if (result.kind === 'no-credits') return skip('sem créditos')
+        if (result.kind === 'refused')
+          return { ok: false, reason: 'refused', detail: result.detail }
+        if (result.kind === 'down') {
+          failure = { ok: false, reason: 'source-down', detail: result.detail }
+          if (++downs === MAX_DOWNS) return failure
+        } else {
+          downs = 0
+          failure = invalid(result.detail)
         }
-        if (!(await options.reserveCall(today))) {
-          steps.push('sem chamada do dia')
-          // Nenhuma chamada reservada nesta execução: pulo quieto; senão, a falha da última.
-          return reserved === 0 ? skip('limite do dia') : failure
-        }
-        reserved++
-        const previous = grid.words
-        let answers = answersOf(grid)
-        const asked = await askClues(apiKey, answers, difficulty)
-        if (asked.stop) {
-          steps.push(asked.stop.ok ? '' : (asked.stop.detail ?? asked.stop.reason))
-          return asked.stop
-        }
-        let cleaned = asked.items ? cleanClues(asked.items, answers) : null
-        steps.push(
-          !cleaned
-            ? ((asked.failure as { detail?: string }).detail ?? 'falha')
-            : cleaned.ok
-              ? `${answers.length} dicas ok`
-              : `${cleaned.detail} (${cleaned.retry.length} de ${answers.length})`,
-        )
-        if (!cleaned) {
-          failure = asked.failure!
-          continue
-        }
-        if (!cleaned.ok && cleaned.retry.length > 0) {
-          // Reparo (clarificação 2026-11-19), gastando mais uma chamada do dia: troca a palavra sem
-          // dica boa e as vizinhas, travando o resto da grade, e pede dica só das palavras novas. Se
-          // a região não fechar, pede de novo a dica das mesmas palavras.
-          const { retry: retryNs, valid, detail } = cleaned
-          if (!(await options.reserveCall(today))) {
-            steps.push('sem chamada para o reparo')
-            return { ok: false, reason: 'unexpected-format', detail }
-          }
-          const maxBand = Math.max(...grid.words.map((w) => w.band)) as Band
-          const swapped = refillRegion(
-            grid,
-            retryNs.map((n) => n - 1),
-            buildIndex(
-              words.filter((w) => w.band <= maxBand),
-              MAX_SLOT,
-            ),
-            { random: seededRandom(seedFrom(`${today}:${attempt}:reparo`)) },
-          )
-          if (swapped) grid = { ...grid, words: swapped }
-          answers = answersOf(grid)
-          const askNs = swapped
-            ? answers.filter((a, i) => swapped[i]!.plain !== previous[i]!.plain).map((a) => a.n)
-            : retryNs
-          const retry = answers.filter((a) => askNs.includes(a.n))
-          steps.push(
-            swapped
-              ? `troca local (${retry.length} palavras)`
-              : `pedido repetido (${retry.length})`,
-          )
-          const again = await askClues(apiKey, retry, difficulty, !swapped)
-          if (again.stop) {
-            steps.push(again.stop.ok ? '' : (again.stop.detail ?? again.stop.reason))
-            return again.stop
-          }
-          const fixed = again.items ? cleanClues(again.items, retry) : null
-          steps.push(
-            fixed
-              ? fixed.ok
-                ? 'dicas ok'
-                : fixed.detail
-              : ((again.failure as { detail?: string }).detail ?? 'falha'),
-          )
-          if (!fixed?.ok) {
-            failure = fixed
-              ? { ok: false, reason: 'unexpected-format', detail: fixed.detail }
-              : again.failure!
-            continue
-          }
-          const repaired = new Map(retry.map((a, i) => [a.n, fixed.clues[i]!]))
-          cleaned = { ok: true, clues: answers.map((a) => repaired.get(a.n) ?? valid.get(a.n)!) }
-        }
-        if (!cleaned.ok) {
-          failure = { ok: false, reason: 'unexpected-format', detail: cleaned.detail }
-          continue
-        }
-        const built = toPuzzle(grid, cleaned.clues, { source: options.id, date: today, difficulty })
-        if (built) {
-          steps.push('gravada')
-          return { ok: true, ...built, dates: [] }
-        }
-        steps.push('grade inválida')
-        failure = { ok: false, reason: 'unexpected-format', detail: 'grade inválida' }
-      } finally {
-        if (steps.length > 0) options.log?.(`tentativa ${attempt}: ${steps.join(' → ')}`)
+        continue
       }
+      downs = 0
+
+      const cleaned = cleanClues(result.items, asked, {
+        doubleUsed: [...clues.values()].some((c) => c.style === 'duplo'),
+      })
+      for (const [n, clue] of cleaned.clues) clues.set(n, clue)
+      const refused = describeRefusals(cleaned.refusals)
+      const summary = `${clues.size} de ${grid.words.length} dicas${refused && ` (recusas: ${refused})`}`
+
+      if (cleaned.pending.length === 0) {
+        const texts = grid.words.map((_, i) => clues.get(i + 1)!.clue)
+        const built = toPuzzle(grid, texts, { source: options.id, date: today, difficulty })
+        log(`${summary} → ${built ? 'gravada' : 'grade inválida'}`)
+        return built ? { ok: true, ...built, dates: [] } : invalid('grade inválida')
+      }
+
+      failure = invalid('dicas incompletas')
+      for (const n of cleaned.pending) refusals.set(n, (refusals.get(n) ?? 0) + 1)
+      const stuck = cleaned.pending.filter((n) => refusals.get(n)! >= REFUSALS_TO_SWAP)
+      if (stuck.length === 0 || call === GENERATION_DAILY_CALLS) {
+        log(summary)
+        continue
+      }
+      for (const n of stuck) banned.add(grid.words[n - 1]!.plain)
+      const maxBand = Math.max(...grid.words.map((w) => w.band))
+      const index = buildIndex(
+        words.filter((w) => w.band <= maxBand),
+        MAX_SLOT,
+      )
+      const failed = stuck.map((n) => n - 1)
+      const swap = swapWords(grid, failed, index, { random, banned })
+      grid = { ...grid, words: swap.words }
+      for (const i of swap.changed) {
+        clues.delete(i + 1)
+        refusals.delete(i + 1)
+      }
+      log(`${summary} → troca (${swap.changed.length} palavras)`)
     }
     return failure
   }

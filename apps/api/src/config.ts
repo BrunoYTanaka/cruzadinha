@@ -101,7 +101,7 @@ const envSchema = z.object({
   ),
   DEEPSEEK_MODEL: z.preprocess(
     emptyAsUndefined,
-    z.string({ error: 'deve ser um texto' }).min(1).max(100).default('deepseek-chat'),
+    z.string({ error: 'deve ser um texto' }).min(1).max(100).default('deepseek-flash'),
   ),
   TURNSTILE_SECRET_KEY: z.preprocess(
     emptyAsUndefined,

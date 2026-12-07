@@ -33,7 +33,7 @@ const fakeModel = (async (_url: string, init: RequestInit) => {
       .messages[1]!.content
     const clues = [...prompt.matchAll(/^(\d+)\. /gm)].map((m) => ({
       n: Number(m[1]),
-      clue: `Dica de exemplo ${m[1]}`,
+      options: [{ style: 'direta', clue: `Dica de exemplo ${m[1]}` }],
     }))
     return new Response(JSON.stringify(chatCompletion(JSON.stringify({ clues }))), { status: 200 })
   }
@@ -98,19 +98,19 @@ describe('coleta da Casa (feature 064)', () => {
     expect(modelCalls).toBe(1)
   })
 
-  it('duas coletas que falham somam no máximo 3 chamadas no dia', async () => {
+  it('duas coletas que falham somam no máximo 6 chamadas no dia', async () => {
     expect(await collect()).toBe(1)
     expect(await collect()).toBe(0)
-    expect(modelCalls).toBe(3)
+    expect(modelCalls).toBe(6)
     expect(out).toContain(`[Casa] Pulado em ${today()}: limite do dia`)
-    expect(await db.select().from(rateLimitAttempts)).toHaveLength(3)
+    expect(await db.select().from(rateLimitAttempts)).toHaveLength(6)
   })
 
   it('duas coletas ao mesmo tempo salvam uma cruzada só', async () => {
     replies = [good(), good()]
     await Promise.all([collect(), collect()])
     expect(await casaRows()).toHaveLength(1)
-    expect(modelCalls).toBeLessThanOrEqual(3)
+    expect(modelCalls).toBeLessThanOrEqual(6)
   })
 
   it('gera também com a Casa escondida no painel (FR-027)', async () => {

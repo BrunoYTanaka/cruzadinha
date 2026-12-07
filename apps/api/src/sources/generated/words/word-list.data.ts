@@ -1,18 +1,9 @@
 // GERADO por src/sources/generated/words/build.ts — não editar à mão.
 // Fontes: FrequencyWords 525f9b560de45753a5ea01069454e72e9aa541c6 (CC BY-SA 4.0), LibreOffice dictionaries pt_BR 5cf23af85b47be6e398add826da1a02175be4238 (VERO, LGPLv3/MPL).
 // Licença desta lista: CC BY-SA 4.0. Ver words/NOTICE.md.
-export const WORD_LIST = `QUE	que	1
-NAO	não	1
-VOCE	você	1
-PARA	para	1
+export const WORD_LIST = `NAO	não	1
 ESTA	está	1
-UMA	uma	1
-COM	com	1
-POR	por	1
 ELE	ele	1
-ISSO	isso	1
-MAS	mas	1
-COMO	como	1
 BEM	bem	1
 ELA	ela	1
 SIM	sim	1
@@ -28,13 +19,11 @@ SUA	sua	1
 ESTOU	estou	1
 VAMOS	vamos	1
 TUDO	tudo	1
-MINHA	minha	1
 ENTAO	então	1
 PODE	pode	1
 AGORA	agora	1
 VOU	vou	1
 SER	ser	1
-QUANDO	quando	1
 FAZER	fazer	1
 SEI	sei	1
 ELES	eles	1
@@ -45,10 +34,8 @@ CERTO	certo	1
 QUER	quer	1
 SABE	sabe	1
 ERA	era	1
-QUEM	quem	1
 NADA	nada	1
 DISSE	disse	1
-ONDE	onde	1
 QUERO	quero	1
 BOM	bom	1
 TER	ter	1
@@ -57,28 +44,20 @@ SAO	são	1
 DIZER	dizer	1
 POSSO	posso	1
 ACHO	acho	1
-SOBRE	sobre	1
 MIM	mim	1
-PORQUE	porque	1
 MESMO	mesmo	1
 COISA	coisa	1
-TODOS	todos	1
 ESTAO	estão	1
 ALGO	algo	1
 ATE	até	1
 TEMPO	tempo	1
 ASSIM	assim	1
 NUNCA	nunca	1
-VOCES	vocês	1
-ESSE	esse	1
 CASA	casa	1
-ESSA	essa	1
 VER	ver	1
 TAMBEM	também	1
-PRA	pra	1
 AINDA	ainda	1
 TAO	tão	1
-DOS	dos	1
 CARA	cara	1
 FAVOR	favor	1
 MELHOR	melhor	1
@@ -91,18 +70,13 @@ TALVEZ	talvez	1
 PAI	pai	1
 ESTAMOS	estamos	1
 DEUS	deus	1
-ALGUEM	alguém	1
 MAE	mãe	1
 VIDA	vida	1
 SENHOR	senhor	1
-ESTE	este	1
-ISTO	isto	1
 SEMPRE	sempre	1
 ANOS	anos	1
 VEZ	vez	1
 VERDADE	verdade	1
-SEUS	seus	1
-DELE	dele	1
 FICAR	ficar	1
 PARECE	parece	1
 CLARO	claro	1
@@ -113,12 +87,10 @@ COISAS	coisas	1
 ANTES	antes	1
 PESSOAS	pessoas	1
 POUCO	pouco	1
-PELO	pelo	1
 PRECISO	preciso	1
 APENAS	apenas	1
 HOMEM	homem	1
 DEVE	deve	1
-NEM	nem	1
 BOA	boa	1
 DOIS	dois	1
 FAZENDO	fazendo	1
@@ -129,44 +101,27 @@ ACHA	acha	1
 FEZ	fez	1
 FORA	fora	1
 ESTAR	estar	1
-QUAL	qual	1
-DISSO	disso	1
 TRABALHO	trabalho	1
 PRECISA	precisa	1
-DAS	das	1
 HOJE	hoje	1
-NINGUEM	ninguém	1
 NOVO	novo	1
 QUERIA	queria	1
-COMIGO	comigo	1
 MUNDO	mundo	1
 SABER	saber	1
-ALGUMA	alguma	1
 DAR	dar	1
 PODEMOS	podemos	1
 GRANDE	grande	1
 SINTO	sinto	1
 SEJA	seja	1
-NOSSA	nossa	1
 PODERIA	poderia	1
 DINHEIRO	dinheiro	1
-SUAS	suas	1
 SERA	será	1
 NOME	nome	1
-QUANTO	quanto	1
-QUALQUER	qualquer	1
-PELA	pela	1
-OUTRO	outro	1
-LHE	lhe	1
-DELA	dela	1
-NOSSO	nosso	1
-MEUS	meus	1
 DESCULPE	desculpe	1
 FILHO	filho	1
 CERTEZA	certeza	1
 VAO	vão	1
 HORA	hora	1
-OUTRA	outra	1
 SAIR	sair	1
 TODA	toda	1
 VOLTA	volta	1
@@ -179,7 +134,6 @@ SABIA	sabia	1
 ACONTECEU	aconteceu	1
 MENOS	menos	1
 MULHER	mulher	1
-ALGUM	algum	1
 DIGA	diga	1
 FALANDO	falando	1
 ESPERE	espere	1
@@ -193,7 +147,6 @@ SERIA	seria	1
 VENHA	venha	1
 TRES	três	1
 ENTRE	entre	1
-DAQUI	daqui	1
 SERIO	sério	1
 DIZ	diz	1
 VOLTAR	voltar	1
@@ -210,21 +163,17 @@ TENHA	tenha	1
 FACA	faça	1
 PENSEI	pensei	1
 AJUDAR	ajudar	1
-TODAS	todas	1
 OLHA	olha	1
-AQUELE	aquele	1
 DUAS	duas	1
 QUERIDA	querida	1
 FRENTE	frente	1
 INDO	indo	1
-ALGUNS	alguns	1
 DIAS	dias	1
 FUI	fui	1
 VEM	vem	1
 LADO	lado	1
 PODEM	podem	1
 FIZ	fiz	1
-NAS	nas	1
 PARE	pare	1
 TARDE	tarde	1
 GOSTO	gosto	1
@@ -236,7 +185,6 @@ CIDADE	cidade	1
 MOMENTO	momento	1
 PEGAR	pegar	1
 FORAM	foram	1
-NENHUM	nenhum	1
 GENTE	gente	1
 SOMOS	somos	1
 AMANHA	amanhã	1
@@ -245,25 +193,19 @@ CABECA	cabeça	1
 GOSTARIA	gostaria	1
 AMIGOS	amigos	1
 MAL	mal	1
-ENQUANTO	enquanto	1
 HOMENS	homens	1
 LOGO	logo	1
-DELES	deles	1
-DESDE	desde	1
 TANTO	tanto	1
 GAROTA	garota	1
 PESSOA	pessoa	1
 LEGAL	legal	1
 AMO	amo	1
 RAPIDO	rápido	1
-ALGUMAS	algumas	1
 CADA	cada	1
 JEITO	jeito	1
 TENTANDO	tentando	1
 MEIO	meio	1
-OUTROS	outros	1
 MEDO	medo	1
-MINHAS	minhas	1
 IMPORTA	importa	1
 IRMAO	irmão	1
 ERRADO	errado	1
@@ -273,18 +215,15 @@ QUASE	quase	1
 HORAS	horas	1
 ENCONTRAR	encontrar	1
 NOVA	nova	1
-ESSAS	essas	1
 PESSOAL	pessoal	1
 DIFICIL	difícil	1
 FORMA	forma	1
-CONTRA	contra	1
 MATAR	matar	1
 SEMANA	semana	1
 DIZENDO	dizendo	1
 PERTO	perto	1
 DEMAIS	demais	1
 ENTRAR	entrar	1
-ESSES	esses	1
 DEU	deu	1
 ACHEI	achei	1
 DEIXE	deixe	1
@@ -296,18 +235,15 @@ JUNTOS	juntos	1
 AJUDA	ajuda	1
 ANO	ano	1
 CAMINHO	caminho	1
-NISSO	nisso	1
 ELAS	elas	1
 QUISER	quiser	1
 CRIANCAS	crianças	1
 MANHA	manhã	1
 FOR	for	1
-AQUELA	aquela	1
 SORTE	sorte	1
 MORTE	morte	1
 PENSAR	pensar	1
 PAPAI	papai	1
-AOS	aos	1
 ALI	ali	1
 VEJA	veja	1
 FICA	fica	1
@@ -324,7 +260,6 @@ ENTENDO	entendo	1
 CIMA	cima	1
 ACABOU	acabou	1
 CHEGAR	chegar	1
-NUM	num	1
 VEIO	veio	1
 AGUA	água	1
 MESMA	mesma	1
@@ -337,7 +272,6 @@ ACREDITO	acredito	1
 OUVIR	ouvir	1
 GOSTA	gosta	1
 MORRER	morrer	1
-NOSSOS	nossos	1
 OLHOS	olhos	1
 GAROTO	garoto	1
 ULTIMA	última	1
@@ -372,7 +306,6 @@ ARMA	arma	1
 LONGE	longe	1
 ESCOLA	escola	1
 TENTAR	tentar	1
-POIS	pois	1
 TERRA	terra	1
 DROGA	droga	1
 ONTEM	ontem	1
@@ -387,14 +320,11 @@ USAR	usar	1
 MARIDO	marido	1
 MAO	mão	1
 TAL	tal	1
-NUMA	numa	1
 TRABALHAR	trabalhar	1
 SANGUE	sangue	1
 MUSICA	música	1
 ESPERAR	esperar	1
 QUEREM	querem	1
-UNS	uns	1
-NENHUMA	nenhuma	1
 TIVESSE	tivesse	1
 DIGO	digo	1
 ESTRANHO	estranho	1
@@ -439,20 +369,16 @@ NUMERO	número	1
 DEIXOU	deixou	1
 CONSEGUIR	conseguir	1
 LEMBRA	lembra	1
-DESSA	dessa	1
 MORREU	morreu	1
 TOMAR	tomar	1
 BASTANTE	bastante	1
-NESTE	neste	1
 MANEIRA	maneira	1
 QUATRO	quatro	1
 FILHOS	filhos	1
 ACONTECER	acontecer	1
 CRIANCA	criança	1
 DORMIR	dormir	1
-DURANTE	durante	1
 POSSA	possa	1
-DESSE	desse	1
 VINDO	vindo	1
 CERTA	certa	1
 CAFE	café	1
@@ -483,20 +409,15 @@ PROCURANDO	procurando	1
 IRIA	iria	1
 TERA	terá	1
 CONSEGUIU	conseguiu	1
-OUTRAS	outras	1
 FINAL	final	1
 MINUTO	minuto	1
 SALA	sala	1
 CHEGA	chega	1
 UNICO	único	1
-NOSSAS	nossas	1
 FALTA	falta	1
-DESTA	desta	1
-AQUILO	aquilo	1
 INCRIVEL	incrível	1
 DEVEMOS	devemos	1
 DIREITO	direito	1
-NESSA	nessa	1
 VIVO	vivo	1
 MUDAR	mudar	1
 FARIA	faria	1
@@ -524,10 +445,8 @@ PASSADO	passado	1
 PENA	pena	1
 COLOCAR	colocar	1
 TCHAU	tchau	1
-NESSE	nesse	1
 FALE	fale	1
 OUCA	ouça	1
-NELE	nele	1
 CALMA	calma	1
 FILME	filme	1
 PEDIR	pedir	1
@@ -569,7 +488,6 @@ QUERER	querer	1
 DESCULPA	desculpa	1
 SEMANAS	semanas	1
 VIM	vim	1
-ESTES	estes	1
 COMECOU	começou	1
 HOSPITAL	hospital	1
 ATENCAO	atenção	1
@@ -583,7 +501,6 @@ FALEI	falei	1
 ESTAVAMOS	estávamos	1
 ESPECIAL	especial	1
 COMPRAR	comprar	1
-APOS	após	1
 RESTO	resto	1
 FIQUEI	fiquei	1
 ALO	alô	1
@@ -593,20 +510,17 @@ CONTROLE	controle	1
 FICO	fico	1
 BRINCANDO	brincando	1
 VOLTE	volte	1
-NESTA	nesta	1
 GAROTAS	garotas	1
 QUEREMOS	queremos	1
 PRESIDENTE	presidente	1
 PEGOU	pegou	1
 REAL	real	1
 DEVEM	devem	1
-AONDE	aonde	1
 PRECISAR	precisar	1
 NEGOCIO	negócio	1
 DOUTOR	doutor	1
 ESTEVE	esteve	1
 ENCONTRO	encontro	1
-PELOS	pelos	1
 ESCUTE	escute	1
 FINALMENTE	finalmente	1
 ESTADO	estado	1
@@ -614,8 +528,6 @@ CUIDAR	cuidar	1
 AMA	ama	1
 ARMAS	armas	1
 RUA	rua	1
-AQUELES	aqueles	1
-UMAS	umas	1
 DOLARES	dólares	1
 FATO	fato	1
 SENTIDO	sentido	1
@@ -628,7 +540,6 @@ AMIGA	amiga	1
 SOZINHA	sozinha	1
 PROPRIO	próprio	1
 CABELO	cabelo	1
-DESTE	deste	1
 ESTIVESSE	estivesse	1
 ENGRACADO	engraçado	1
 POLICIAL	policial	1
@@ -643,7 +554,6 @@ MENINA	menina	1
 PROPRIA	própria	1
 BONITO	bonito	1
 FUTURO	futuro	1
-PRO	pro	1
 ENTENDI	entendi	1
 ESQUECA	esqueça	1
 RESPEITO	respeito	1
@@ -651,7 +561,6 @@ TIO	tio	1
 ENTENDER	entender	1
 ESTARA	estará	1
 VISTO	visto	1
-ESTAS	estas	1
 AGENTE	agente	1
 SINAL	sinal	1
 GRUPO	grupo	1
@@ -670,7 +579,6 @@ VOZ	voz	1
 ASSASSINO	assassino	1
 PENSE	pense	1
 CHAMADO	chamado	1
-DAI	daí	1
 SAI	sai	1
 PEDIU	pediu	1
 JESUS	jesus	1
@@ -696,7 +604,6 @@ ESTARIA	estaria	1
 EMPREGO	emprego	1
 CHAMA	chama	1
 BONITA	bonita	1
-CONOSCO	conosco	1
 MELHORES	melhores	1
 DEZ	dez	1
 MENSAGEM	mensagem	1
@@ -774,10 +681,8 @@ FICANDO	ficando	1
 TOTALMENTE	totalmente	1
 MORTA	morta	1
 LOJA	loja	1
-NAQUELA	naquela	1
 ENERGIA	energia	1
 CONVERSA	conversa	1
-PELAS	pelas	1
 ESPACO	espaço	1
 SERVICO	serviço	1
 MONTE	monte	1
@@ -846,7 +751,6 @@ BARCO	barco	1
 BONS	bons	1
 TENTOU	tentou	1
 HEIN	hein	1
-QUANTOS	quantos	1
 SENTI	senti	1
 DECISAO	decisão	1
 TENENTE	tenente	1
@@ -858,7 +762,6 @@ AVIAO	avião	1
 JURO	juro	1
 SAINDO	saindo	1
 LER	ler	1
-NELA	nela	1
 TOCAR	tocar	1
 BREVE	breve	1
 PRONTA	pronta	1
@@ -884,7 +787,6 @@ SEGREDO	segredo	1
 LEVA	leva	1
 VERDADEIRO	verdadeiro	1
 VIVA	viva	1
-NAQUELE	naquele	1
 SAIBA	saiba	1
 ROUPA	roupa	1
 SETE	sete	1
@@ -911,7 +813,6 @@ VISTA	vista	1
 COMECA	começa	1
 ALMA	alma	1
 APOSTO	aposto	1
-DESSES	desses	1
 FAZIA	fazia	1
 GENERAL	general	1
 MESTRE	mestre	1
@@ -960,7 +861,6 @@ CACHORRO	cachorro	1
 CHEGANDO	chegando	1
 EMBAIXO	embaixo	1
 COLOQUE	coloque	1
-DELAS	delas	1
 GUARDA	guarda	1
 ESCREVER	escrever	1
 CONHECI	conheci	1
@@ -987,7 +887,6 @@ ACREDITE	acredite	1
 APRENDER	aprender	1
 CORRER	correr	1
 EMPRESA	empresa	1
-DESSAS	dessas	1
 ULTIMOS	últimos	1
 CEREBRO	cérebro	1
 INFORMACAO	informação	1
@@ -1002,7 +901,6 @@ DESTINO	destino	1
 SENTINDO	sentindo	1
 DEIXEI	deixei	1
 BRANCO	branco	1
-QUAIS	quais	1
 GOSTAR	gostar	1
 CERCA	cerca	1
 CERVEJA	cerveja	1
@@ -1065,7 +963,6 @@ RIO	rio	1
 CORTE	corte	1
 SACO	saco	1
 SUCESSO	sucesso	1
-QUANTAS	quantas	1
 LIXO	lixo	1
 DESEJO	desejo	1
 ACEITAR	aceitar	1
@@ -1085,7 +982,6 @@ COMUM	comum	1
 LIBERDADE	liberdade	1
 PEGA	pega	1
 ENTENDIDO	entendido	1
-DISTO	disto	1
 TEMPOS	tempos	1
 TANTA	tanta	1
 DORMINDO	dormindo	1
@@ -1113,7 +1009,6 @@ AULA	aula	1
 CONSEGUIMOS	conseguimos	1
 ORA	ora	1
 SOCORRO	socorro	1
-LHES	lhes	1
 LIGA	liga	1
 ESCOLHER	escolher	1
 TORNAR	tornar	1
@@ -1156,7 +1051,6 @@ USA	usa	1
 EXCELENTE	excelente	1
 ANDANDO	andando	1
 ALTA	alta	1
-AQUELAS	aquelas	1
 BOMBA	bomba	1
 PRECO	preço	1
 IREMOS	iremos	1
@@ -1182,7 +1076,6 @@ SEGUINTE	seguinte	1
 PLANOS	planos	1
 POLICIAIS	policiais	1
 IRMAOS	irmãos	1
-DAQUELE	daquele	1
 ONIBUS	ônibus	1
 BATALHA	batalha	1
 RADIO	rádio	1
@@ -1360,7 +1253,6 @@ VELHOS	velhos	1
 MEMORIA	memória	1
 DEPARTAMENTO	departamento	1
 PERGUNTE	pergunte	1
-CONTIGO	contigo	1
 CONFIANCA	confiança	1
 ESTRELAS	estrelas	1
 ABSOLUTAMENTE	absolutamente	1
@@ -1491,7 +1383,6 @@ COMPROU	comprou	1
 LEVANTAR	levantar	1
 PERDEMOS	perdemos	1
 SALVOU	salvou	1
-DAQUELA	daquela	1
 VELOCIDADE	velocidade	1
 ERAMOS	éramos	1
 COMECE	comece	1
@@ -1517,7 +1408,6 @@ FICAMOS	ficamos	1
 VERDADEIRA	verdadeira	1
 ACABADO	acabado	1
 RECEBEU	recebeu	1
-PORTANTO	portanto	1
 SOBREVIVER	sobreviver	1
 FECHAR	fechar	1
 GANHA	ganha	1
@@ -1883,7 +1773,6 @@ CANCER	câncer	1
 REINO	reino	1
 PRIMEIROS	primeiros	1
 TEATRO	teatro	1
-ROSE	rose	1
 FALAM	falam	1
 ESTARAO	estarão	1
 TRATAMENTO	tratamento	1
@@ -1983,7 +1872,6 @@ MAGIA	magia	1
 ACONTECA	aconteça	1
 SOLTE	solte	1
 PODERES	poderes	1
-NISTO	nisto	1
 PEGANDO	pegando	1
 FAZENDA	fazenda	1
 IDENTIDADE	identidade	1
@@ -2033,7 +1921,6 @@ NOTAS	notas	1
 PAU	pau	1
 PUXA	puxa	1
 PASSEIO	passeio	1
-POREM	porém	1
 RECENTEMENTE	recentemente	1
 FAMILIAS	famílias	1
 ENTRANDO	entrando	1
@@ -2141,7 +2028,6 @@ ALERTA	alerta	1
 BASICAMENTE	basicamente	1
 TELEVISAO	televisão	1
 SOLO	solo	1
-NELES	neles	1
 VOLTEM	voltem	1
 ARRISCAR	arriscar	1
 EVENTO	evento	1
@@ -2367,7 +2253,6 @@ VIZINHOS	vizinhos	1
 PECAS	peças	1
 CRIATURA	criatura	1
 DIRETAMENTE	diretamente	1
-DESTES	destes	1
 JOGADA	jogada	1
 MARCAS	marcas	1
 ACORDADO	acordado	1
@@ -2784,7 +2669,6 @@ VIRGEM	virgem	1
 IAMOS	íamos	1
 COLAR	colar	1
 MORAL	moral	1
-NESSAS	nessas	1
 LORDE	lorde	1
 MORO	moro	1
 PAPO	papo	1
@@ -2843,7 +2727,6 @@ SOFREU	sofreu	1
 PERSONAGEM	personagem	1
 AGUENTAR	aguentar	1
 CAUSOU	causou	1
-NESSES	nesses	1
 QUIETA	quieta	1
 SEGUE	segue	1
 AMAM	amam	1
@@ -3038,7 +2921,6 @@ ONDAS	ondas	1
 CONSIDERAR	considerar	1
 BANDEIRA	bandeira	1
 MENTAL	mental	1
-DESTAS	destas	1
 LADROES	ladrões	1
 PLANTAS	plantas	1
 ACORDA	acorda	1
@@ -3342,7 +3224,6 @@ HONESTA	honesta	1
 DEITAR	deitar	1
 IDENTIFICAR	identificar	1
 ADIANTA	adianta	1
-TEUS	teus	1
 AUMENTO	aumento	1
 ENCONTRARA	encontrará	1
 ESCRITOR	escritor	1
@@ -3591,7 +3472,6 @@ PLASTICO	plástico	1
 ESPERADO	esperado	1
 DESCOBERTA	descoberta	1
 REPORTER	repórter	1
-ESCRAVOS	escravos	1
 ROCHA	rocha	1
 ADVOGADA	advogada	1
 MACA	maçã	1
@@ -3735,7 +3615,6 @@ ALEGRE	alegre	1
 DOCINHO	docinho	1
 TROCO	troco	1
 ALTOS	altos	1
-LAS	las	1
 RISCOS	riscos	1
 MANDARAM	mandaram	1
 LEMBRANCA	lembrança	1
@@ -3804,7 +3683,6 @@ ODIAVA	odiava	1
 VAMPIROS	vampiros	1
 TIROTEIO	tiroteio	1
 BURACOS	buracos	1
-VOS	vos	1
 CRESCI	cresci	1
 EXPLODIU	explodiu	1
 FAZIAM	faziam	1
@@ -4091,7 +3969,6 @@ FRUTAS	frutas	1
 CENAS	cenas	1
 PROMOCAO	promoção	1
 DISSEMOS	dissemos	1
-QUANTA	quanta	1
 CHEGAREM	chegarem	1
 ESTATUA	estátua	1
 ATIRANDO	atirando	1
@@ -4218,9 +4095,7 @@ JOELHO	joelho	1
 PRECISAREMOS	precisaremos	1
 MERECEM	merecem	1
 CHEIOS	cheios	1
-CUJO	cujo	1
 ESTARIAM	estariam	1
-DAQUILO	daquilo	1
 DISFARCE	disfarce	1
 LIDO	lido	1
 PLATAFORMA	plataforma	1
@@ -4242,7 +4117,6 @@ PROMOTORIA	promotoria	1
 DORES	dores	1
 CAVALEIROS	cavaleiros	1
 PADROES	padrões	1
-BRASIL	brasil	1
 BANDIDO	bandido	1
 MODELOS	modelos	1
 PISTOLA	pistola	1
@@ -4312,7 +4186,6 @@ SAUDACOES	saudações	1
 ATOS	atos	1
 ESCANDALO	escândalo	1
 FONTES	fontes	1
-ESCRAVO	escravo	1
 VANESSA	vanessa	1
 ERRADOS	errados	1
 ALIENIGENAS	alienígenas	1
@@ -4472,7 +4345,6 @@ CARRINHO	carrinho	1
 EMBAIXADA	embaixada	1
 ARRUINOU	arruinou	1
 MARCHA	marcha	1
-NESTES	nestes	1
 INDICA	indica	1
 ESTRANGEIRO	estrangeiro	1
 BRILHANTES	brilhantes	1
@@ -4745,7 +4617,6 @@ ENCANTADO	encantado	1
 PALMAS	palmas	1
 SOBREVIVENTES	sobreviventes	1
 COMEMOS	comemos	1
-CUJA	cuja	1
 TEMER	temer	1
 CONFIDENCIAL	confidencial	1
 TREVAS	trevas	1
@@ -4885,8 +4756,6 @@ QUISERMOS	quisermos	1
 LAVANDERIA	lavanderia	1
 PUDESSEM	pudessem	1
 DIMINUIR	diminuir	1
-NESTAS	nestas	1
-NELAS	nelas	1
 NECESSARIA	necessária	1
 COMEDIA	comédia	1
 DISPOSTA	disposta	1
@@ -4984,7 +4853,6 @@ PILOTOS	pilotos	1
 TRANQUILA	tranquila	1
 DEMOCRACIA	democracia	1
 ESCOLAR	escolar	1
-TERESA	teresa	1
 CIENTIFICA	científica	1
 PREFERIRIA	preferiria	1
 PATIO	pátio	1
@@ -5074,7 +4942,6 @@ DONOS	donos	1
 LIGADOS	ligados	1
 DESPESAS	despesas	1
 SENTIRA	sentirá	1
-PERANTE	perante	1
 SOBRA	sobra	1
 PROTETOR	protetor	1
 CERTIFICAR	certificar	1
@@ -5323,7 +5190,6 @@ BOCADO	bocado	1
 REGISTRADO	registrado	1
 AVISADO	avisado	1
 PAINEL	painel	1
-TUAS	tuas	1
 PULE	pule	1
 TRARA	trará	1
 BARREIRA	barreira	1
@@ -5436,7 +5302,6 @@ ACIDENTES	acidentes	1
 LONGAS	longas	1
 CAUDA	cauda	1
 PREFEITURA	prefeitura	1
-DALI	dali	1
 QUARENTA	quarenta	1
 BOLINHOS	bolinhos	1
 ABELHAS	abelhas	1
@@ -7601,7 +7466,6 @@ REALISTA	realista	1
 ENTREGUEI	entreguei	1
 APROVADO	aprovado	1
 QUADRADO	quadrado	1
-ESCRAVA	escrava	1
 AFIRMATIVO	afirmativo	1
 SONHOU	sonhou	1
 AMOROSA	amorosa	1
@@ -7635,7 +7499,6 @@ ESCRAVIDAO	escravidão	1
 PICO	pico	1
 PESAR	pesar	1
 DEMORE	demore	1
-NAQUILO	naquilo	1
 ARABES	árabes	1
 DESCREVEU	descreveu	1
 DIRECOES	direções	1
@@ -9050,7 +8913,6 @@ FEIJOES	feijões	1
 PROVOCANDO	provocando	1
 REPORTAR	reportar	1
 DESLUMBRANTE	deslumbrante	1
-CHOI	choi	1
 MACIA	macia	1
 PREPARATIVOS	preparativos	1
 ROUBAMOS	roubamos	1
@@ -9114,7 +8976,6 @@ NARRADOR	narrador	1
 TARADO	tarado	1
 VITAMINAS	vitaminas	1
 DESIGNADO	designado	1
-DUMA	duma	1
 PREGAR	pregar	1
 DELIA	delia	1
 CANSAR	cansar	1
@@ -9285,7 +9146,6 @@ LEGUMES	legumes	1
 PARAREM	pararem	1
 FOFOCAS	fofocas	1
 APROXIMACAO	aproximação	1
-CUJOS	cujos	1
 UMIDADE	umidade	1
 TIPICA	típica	1
 REVISAR	revisar	1
@@ -9805,7 +9665,6 @@ CATOLICOS	católicos	1
 SUBSTANCIAS	substâncias	1
 BARULHOS	barulhos	1
 CALORIAS	calorias	1
-AUSTRIA	áustria	1
 ESCORREGOU	escorregou	1
 HERDOU	herdou	1
 CUPULA	cúpula	1
@@ -10370,7 +10229,6 @@ RESERVAR	reservar	1
 DESAGRADAVEIS	desagradáveis	1
 PERTURBACAO	perturbação	1
 ALGAS	algas	1
-MONICA	mônica	1
 LENDARIO	lendário	1
 DISCUTA	discuta	1
 ISOLADA	isolada	1
@@ -10812,7 +10670,6 @@ CUIDADOSOS	cuidadosos	1
 INVENTARAM	inventaram	1
 ESTREITO	estreito	1
 PERGUNTAREM	perguntarem	1
-CUJAS	cujas	1
 SEVERO	severo	1
 EXTRAVAGANTE	extravagante	1
 AMASSOS	amassos	1
@@ -18226,7 +18083,6 @@ DESGASTE	desgaste	2
 ORGANIZE	organize	2
 SUBORNOU	subornou	2
 IDIOTICES	idiotices	2
-ESCRAVAS	escravas	2
 ROCHOSAS	rochosas	2
 GOLPEAR	golpear	2
 PROCURAREMOS	procuraremos	2
@@ -25674,7 +25530,6 @@ COMETERA	cometerá	3
 COBRANCAS	cobranças	3
 METICULOSAMENTE	meticulosamente	3
 ESTRESSANDO	estressando	3
-NUMAS	numas	3
 REQUISITANDO	requisitando	3
 PINTAMOS	pintamos	3
 AMISTOSA	amistosa	3
