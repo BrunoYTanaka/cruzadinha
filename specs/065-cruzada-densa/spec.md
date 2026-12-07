@@ -24,6 +24,8 @@
 
 ## Contexto
 
+> A 068 substitui o reparo e o limite de chamadas descritos aqui, inclusive nos cenários e casos de borda.
+
 A feature 064 criou a fonte Casa: o modelo devolve palavras e dicas, e o sistema encaixa as palavras numa grade de "palavras cruzadas livres". O resultado numa 11 x 11 tem cerca de 14 a 16 palavras, muitas casas pretas e muitas letras que pertencem a uma palavra só. A cruzada do O Globo, na mesma 11 x 11, tem cerca de 32 palavras, poucas casas pretas em desenho simétrico, e quase toda letra pertence a uma horizontal e a uma vertical. Esta feature troca só a forma da grade da Casa e de onde vêm as palavras; o resto da 064 (rotina, limites, painel, visibilidade, atribuição) continua valendo.
 
 ## User Scenarios & Testing _(mandatory)_
@@ -111,8 +113,8 @@ Em `/admin`, o administrador continua vendo respostas e dicas da Casa de hoje, a
 - **FR-007**: As respostas MUST ser guardadas na grade sem acento e sem cedilha; a dica MAY citar a forma com acento.
 - **FR-008**: Uma resposta de 5 letras ou mais usada pela Casa nos últimos 30 dias MUST NOT aparecer de novo; respostas de 3 e 4 letras MAY repetir entre dias. Nenhuma resposta MUST repetir dentro da mesma cruzada. As respostas a evitar MUST ser filtradas pelo sistema, sem ir no pedido ao modelo.
 - **FR-009**: O preenchimento da grade MUST acontecer antes de qualquer chamada ao modelo e MUST NOT gastar chamada; se não achar grade completa dentro de um tempo limite, a tentativa falha como falha da fonte.
-- **FR-010**: O modelo MUST receber só as respostas já escolhidas (com a forma acentuada, quando houver) e a dificuldade, e MUST devolver uma dica por resposta. Cada dica MUST seguir as regras da 064 (só texto, até 120 caracteres, sem conter a resposta, sem termo bloqueado); faltando dica ou havendo dica inválida, o sistema MUST fazer um reparo por grade: troca essas respostas e as vizinhas que as cruzam por outras palavras da lista, mantendo o resto da grade, e pede dica só das palavras novas; se a região não fechar, pede de novo a dica das mesmas respostas. Se o reparo também falhar, a tentativa falha. O pedido MUST dizer que a dica não pode conter a palavra em nenhuma forma (conjugada, infinitivo, plural, feminino).
-- **FR-011**: Cada tentativa MUST fazer no máximo duas chamadas ao modelo (o pedido das dicas e, se preciso, um reparo), e cada uma gasta uma das 3 chamadas do dia; o limite de 3 chamadas por fonte e por dia, o "sem créditos", o interruptor, a falta de chave e os textos de relatório da 064 continuam valendo sem mudança.
+- **FR-010**: O modelo MUST receber só as respostas já escolhidas (com a forma acentuada, quando houver) e a dificuldade, e MUST devolver uma dica por resposta. Cada dica MUST seguir as regras da 064 (só texto, até 120 caracteres, sem conter a resposta, sem termo bloqueado); faltando dica ou havendo dica inválida, o sistema MUST fazer um reparo por grade: troca essas respostas e as vizinhas que as cruzam por outras palavras da lista, mantendo o resto da grade, e pede dica só das palavras novas; se a região não fechar, pede de novo a dica das mesmas respostas. Se o reparo também falhar, a tentativa falha. O pedido MUST dizer que a dica não pode conter a palavra em nenhuma forma (conjugada, infinitivo, plural, feminino). _(Alterado pela 068: várias opções de dica, conserto da mesma grade e limite de 6 chamadas.)_
+- **FR-011**: Cada tentativa MUST fazer no máximo duas chamadas ao modelo (o pedido das dicas e, se preciso, um reparo), e cada uma gasta uma das 3 chamadas do dia; o limite de 3 chamadas por fonte e por dia, o "sem créditos", o interruptor, a falta de chave e os textos de relatório da 064 continuam valendo sem mudança. _(Alterado pela 068: várias opções de dica, conserto da mesma grade e limite de 6 chamadas.)_
 - **FR-012**: A cruzada salva MUST seguir o formato interno das outras fontes e passar pela mesma verificação de coerência; o jogador MUST NOT ver menção a IA, modelo ou provedor.
 - **FR-013**: Cruzadas da Casa salvas antes desta mudança MUST continuar jogáveis sem alteração.
 - **FR-014**: O painel `/admin` MUST continuar mostrando respostas, dicas e chamadas restantes, e o descarte MUST seguir as regras da 064.
@@ -134,7 +136,7 @@ Em `/admin`, o administrador continua vendo respostas e dicas da Casa de hoje, a
 - **SC-003**: Em 30 datas simuladas por tamanho (9, 11, 13, 15) e por dificuldade, o preenchimento acha grade completa em pelo menos 29, sem nenhuma chamada ao modelo.
 - **SC-004**: O preenchimento leva no máximo 30 segundos por tentativa.
 - **SC-005**: Numa revisão do dono em 7 cruzadas geradas, nenhuma resposta é considerada inventada ou desconhecida para a dificuldade.
-- **SC-006**: O gasto de chamadas ao modelo por dia não aumenta em relação à 064 (no máximo 3, normalmente 1).
+- **SC-006**: O gasto de chamadas ao modelo por dia não aumenta em relação à 064 (no máximo 3, normalmente 1). _(Alterado pela 068: várias opções de dica, conserto da mesma grade e limite de 6 chamadas.)_
 
 ## Assumptions
 
