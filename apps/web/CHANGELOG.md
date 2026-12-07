@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.24.0](https://github.com/BrunoYTanaka/cruzadinha/compare/web-v0.23.0...web-v0.24.0) (2026-12-07)
+
+
+### Features
+
+* **api:** generate a casa puzzle every day with its own clue style ([266422a](https://github.com/BrunoYTanaka/cruzadinha/commit/266422aa5f81fd68d040b5e190b5cb6056c0d19d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cruzadinha/shared bumped from 0.41.0 to 0.42.0
+
 ## [0.23.0](https://github.com/BrunoYTanaka/cruzadinha/compare/web-v0.22.0...web-v0.23.0) (2026-11-19)
 
 
