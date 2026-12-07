@@ -1,5 +1,7 @@
 # Contract: pedido de dicas à DeepSeek (saída da API, só na coleta)
 
+> Substituído por `specs/068-casa-todo-dia/contracts/clue-request.md`.
+
 Substitui o pedido de palavras de `specs/064-cruzada-gerada-ia/contracts/deepseek-request.md`. Endpoint, cabeçalhos, `response_format`, timeout de 180 s, limite de 3 pedidos por fonte e dia e tratamento de `402` continuam iguais. Conferir a doc atual da DeepSeek no Context7 ao implementar.
 
 ## Pedido

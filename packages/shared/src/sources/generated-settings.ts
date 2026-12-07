@@ -37,7 +37,7 @@ export function parseDifficultyTitle(title: string | null): Difficulty | null {
 
 export const GENERATED_GRID_SIZE_MIN = 9
 export const GENERATED_GRID_SIZE_MAX = 15
-export const GENERATION_DAILY_CALLS = 3
+export const GENERATION_DAILY_CALLS = 6
 
 export type GeneratedSettings = { gridSize: number; difficulty: Difficulty }
 

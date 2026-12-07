@@ -27,7 +27,8 @@ describe('requestClues', () => {
       messages,
       response_format: { type: 'json_object' },
       temperature: 1.0,
-      max_tokens: 6000,
+      max_tokens: 16_000,
+      thinking: { type: 'disabled' },
       stream: false,
     })
   })
@@ -35,8 +36,9 @@ describe('requestClues', () => {
   it.each([
     [402, 'no-credits'],
     [401, 'refused'],
-    [400, 'bad-content'],
-    [422, 'bad-content'],
+    [400, 'refused'],
+    [404, 'refused'],
+    [422, 'refused'],
     [429, 'down'],
     [500, 'down'],
     [503, 'down'],

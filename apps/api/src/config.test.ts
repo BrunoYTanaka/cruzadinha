@@ -114,7 +114,7 @@ describe('loadConfig', () => {
         dailyCeiling: 90,
         recoveryReserve: 20,
       },
-      generation: { enabled: false, deepseekApiKey: undefined, deepseekModel: 'deepseek-chat' },
+      generation: { enabled: false, deepseekApiKey: undefined, deepseekModel: 'deepseek-flash' },
     })
   })
 
@@ -149,7 +149,7 @@ describe('loadConfig', () => {
         dailyCeiling: 90,
         recoveryReserve: 20,
       },
-      generation: { enabled: true, deepseekApiKey: undefined, deepseekModel: 'deepseek-chat' },
+      generation: { enabled: true, deepseekApiKey: undefined, deepseekModel: 'deepseek-flash' },
     })
   })
 
@@ -460,10 +460,10 @@ describe('loadConfig geração da fonte casa (feature 064)', () => {
     ).toBe(false)
   })
 
-  it('trata chave vazia como ausente e usa deepseek-chat como modelo padrão', () => {
+  it('trata chave vazia como ausente e usa deepseek-flash como modelo padrão', () => {
     const { generation } = loadConfig({ ...base, DEEPSEEK_API_KEY: '' })
     expect(generation.deepseekApiKey).toBeUndefined()
-    expect(generation.deepseekModel).toBe('deepseek-chat')
+    expect(generation.deepseekModel).toBe('deepseek-flash')
     expect(loadConfig({ ...base, DEEPSEEK_MODEL: 'outro' }).generation.deepseekModel).toBe('outro')
   })
 

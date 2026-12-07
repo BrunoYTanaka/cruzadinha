@@ -198,7 +198,7 @@ export function refillRegion(
   grid: FilledGrid,
   failed: readonly number[],
   index: WordIndex,
-  options: { random: () => number; nodeBudget?: number },
+  options: { random: () => number; nodeBudget?: number; banned?: ReadonlySet<string> },
 ): WordEntry[] | null {
   const { slots } = grid
   const cellsOf = (i: number) => new Set(slots[i]!.cells.map(([r, c]) => `${r},${c}`))
@@ -210,7 +210,7 @@ export function refillRegion(
     })
     return out
   }
-  const banned = new Set(failed.map((i) => grid.words[i]!.plain))
+  const banned = new Set([...(options.banned ?? []), ...failed.map((i) => grid.words[i]!.plain)])
   let region = new Set(failed)
   for (let radius = 1; radius <= 4; radius++) {
     region = neighbours(region)
@@ -223,6 +223,34 @@ export function refillRegion(
     if (words) return words
   }
   return null
+}
+
+/** Acima disso, quase sempre alguma palavra nova também ficava sem dica (068, research R2). */
+const MAX_SWAPPED = 14
+
+/**
+ * Troca as palavras de `failed` uma por vez (juntas, a região abre demais) enquanto o total de
+ * palavras mudadas couber em `maxSwapped`. A que não couber ou não fechar fica como está.
+ */
+export function swapWords(
+  grid: FilledGrid,
+  failed: readonly number[],
+  index: WordIndex,
+  options: { random: () => number; banned?: ReadonlySet<string>; maxSwapped?: number },
+): { words: WordEntry[]; changed: number[] } {
+  const banned = new Set([...(options.banned ?? []), ...failed.map((i) => grid.words[i]!.plain)])
+  const changedIn = (words: readonly WordEntry[]) =>
+    words.flatMap((w, i) => (w.plain === grid.words[i]!.plain ? [] : [i]))
+  const maxSwapped = options.maxSwapped ?? MAX_SWAPPED
+  let words = grid.words
+  // Cada troca muda ao menos uma palavra: tentar mais que o teto só gastaria tempo.
+  for (const i of failed.slice(0, maxSwapped)) {
+    // Já saiu como vizinha de outra.
+    if (words[i]!.plain !== grid.words[i]!.plain) continue
+    const next = refillRegion({ ...grid, words }, [i], index, { random: options.random, banned })
+    if (next && changedIn(next).length <= maxSwapped) words = next
+  }
+  return { words, changed: changedIn(words) }
 }
 
 /**
@@ -245,7 +273,7 @@ export function generateGrid(options: {
 }): FilledGrid | null {
   const { clock } = options
   const maxSlot = options.maxSlot ?? 7
-  const end = clock().getTime() + (options.timeLimitMs ?? 20_000)
+  const end = clock().getTime() + (options.timeLimitMs ?? 28_000)
   for (let band = options.maxBand; band <= 3; band++) {
     const index = buildIndex(
       options.words.filter((w) => w.band <= band),

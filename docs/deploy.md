@@ -331,11 +331,11 @@ Quando uma fonte falha, o workflow abre uma issue com o rótulo `fonte-quebrada`
 A coleta também gera a cruzada do dia da fonte **Casa** com o modelo da DeepSeek. O jogador vê só "Casa" e a dificuldade; o modelo aparece apenas no `/admin` e no log da coleta.
 
 1. Cadastre o secret `DEEPSEEK_API_KEY` (em **Repository secrets**). Sem ele, a coleta escreve `[Casa] Pulado em <dia>: sem chave` e segue normalmente. A chave **nunca** vai para o Render: a API não gera.
-2. Opcional: a variable `DEEPSEEK_MODEL` (padrão `deepseek-chat`) troca o modelo sem mudar código.
+2. Opcional: a variable `DEEPSEEK_MODEL` (padrão `deepseek-flash`) troca o modelo sem mudar código. O nome `deepseek-chat` foi descontinuado pela DeepSeek: se a variable ainda o usa, troque com `gh variable set DEEPSEEK_MODEL --body deepseek-flash` (só com a feature 068 já na `main`, porque ela desliga o raciocínio do modelo).
 3. O passo da coleta já define `GENERATION_ENABLED: 'true'`. Fora do workflow o padrão é desligado (só `NODE_ENV=production` liga), para uma chave num `.env` local não gastar crédito.
 4. Rode `gh workflow run collect.yml`, confira em `/admin` → **Fontes geradas** as respostas e dicas de hoje e, se estiverem boas, ligue a **Casa** no painel de fontes. Ela nasce escondida.
 
-No máximo 3 chamadas ao modelo por dia, somando as duas execuções e qualquer descarte. Créditos esgotados (`402`), chave ausente ou limite do dia gastam nada e não abrem issue: o log mostra `Pulado em ... : sem créditos` (ou `sem chave`, `limite do dia`). Chave recusada (`401`) ou três respostas ruins contam como falha da fonte e abrem a issue `fonte-quebrada`. Para **parar de gastar**, apague o secret `DEEPSEEK_API_KEY`; esconder a Casa no painel não para a geração.
+No máximo 6 chamadas ao modelo por dia, somando as duas execuções e qualquer descarte. Créditos esgotados (`402`), chave ausente ou limite do dia gastam nada e não abrem issue: o log mostra `Pulado em ... : sem créditos` (ou `sem chave`, `limite do dia`). Pedido recusado (`401`, `400`, `404`), duas quedas seguidas do provedor ou chamadas esgotadas sem fechar as dicas contam como falha da fonte e abrem a issue `fonte-quebrada`. O log traz uma linha por chamada, com os motivos das dicas recusadas (`[Casa] chamada 1: 44 de 45 dicas (recusas: resposta na dica 2)`). Para **parar de gastar**, apague o secret `DEEPSEEK_API_KEY`; esconder a Casa no painel não para a geração.
 
 Em `/admin` → **Fontes geradas** também se escolhe o tamanho da grade (9 a 15) e a dificuldade, que valem a partir da próxima geração, e se descarta a cruzada de hoje enquanto nenhuma conta nem x1 a usa; a coleta seguinte gera outra.
 
