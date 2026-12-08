@@ -99,7 +99,7 @@ O dono do projeto marca uma conta existente como admin (e a desmarca) por um mei
 - Dois admins alterando ao mesmo tempo: vale a última alteração salva, sem erro; a página mostra o estado atual ao recarregar.
 - Site mais antigo com API mais nova: o site antigo não conhece a configuração e ainda lista a fonte escondida; o pedido dela é recusado como fonte inexistente e o calendário mostra o aviso "Esta fonte não está disponível agora", sem erro nas demais fontes (a fonte só some de verdade quando o site é atualizado). Site mais novo com API mais antiga: mostra todas as fontes na ordem padrão, sem erro.
 - Fonte padrão guardada nas configurações da pessoa (inclusive com "Ir direto ao jogo" ligado) e depois escondida: vale a primeira fonte visível, sem aviso; a escolha guardada permanece e volta a valer quando a fonte reaparecer.
-- Coleta automática de cruzadas (`puzzles collect`): continua coletando também as fontes escondidas, para o histórico estar completo quando voltarem.
+- Coleta automática de cruzadas (`puzzles collect`): pula as fontes escondidas (mudou na 069); ao voltar, a coleta busca os dias que faltam na janela.
 - Fonte nova adicionada ao código depois de uma ordem salva: aparece visível, no fim da ordem.
 - Falha de rede ao salvar: a página mostra o erro e mantém o estado anterior; nada fica pela metade.
 
@@ -120,7 +120,7 @@ O dono do projeto marca uma conta existente como admin (e a desmarca) por um mei
 - **FR-011**: A designação de admin MUST ser feita só pela CLI do autor (fora do site): promover uma conta existente, retirar o acesso e criar uma conta já como admin; e-mail sem conta MUST falhar com mensagem clara, sem criar nada, e a mudança MUST valer no pedido seguinte, sem reiniciar. Nenhuma tela, cadastro ou rota pública MUST permitir tornar-se admin.
 - **FR-012**: A página de administração MUST mostrar todas as fontes (inclusive as escondidas), permitir alternar a visibilidade, reordenar e confirmar o resultado salvo.
 - **FR-013**: Esconder ou reordenar MUST NOT apagar cruzadas salvas, progresso, recordes nem duelos; reativar MUST restaurar tudo.
-- **FR-014**: A coleta automática de cruzadas MUST continuar incluindo as fontes escondidas.
+- **FR-014**: A coleta automática de cruzadas MUST pular as fontes escondidas (mudou na [069](../069-coleta-fontes-visiveis/spec.md); antes as incluía).
 - **FR-015**: A alteração MUST aparecer para o público em até 1 minuto, sem novo deploy, e MUST ser guardada de forma persistente.
 - **FR-016**: Cada alteração feita pelo admin MUST ser registrada numa tabela persistente com quem fez, o estado antes e depois e quando; o registro MUST sobreviver à exclusão da conta do autor (autor passa a vazio) e MUST NOT ser exposto a contas comuns nem a visitantes.
 - **FR-017**: A página de administração MUST seguir as regras do site: não indexável, acessível por teclado e leitor de tela, e sem deslocar o layout ao salvar.

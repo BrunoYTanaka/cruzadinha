@@ -45,7 +45,8 @@ export type CollectReport = {
   skipped: string[]
   /** Datas que a fonte não publica; não são falha. */
   unavailable: string[]
-  failed: { date: string; reason: FetchFailureReason }[]
+  /** `detail` é curto e sem conteúdo da fonte: vai ao log e à issue, que são públicos (069). */
+  failed: { date: string; reason: FetchFailureReason; detail?: string }[]
   /** Execução interrompida pelo sinal de limite de uso da fonte. */
   stoppedBy?: 'rate-limited'
   /** Datas não obtidas por causa da interrupção; a próxima execução as tenta de novo. */
@@ -57,9 +58,13 @@ export type CollectReport = {
 /** Uma execução da coleta: o relatório de cada fonte, na ordem em que foram coletadas. */
 export type CollectRun = {
   sources: { source: PuzzleSourceId; report: CollectReport }[]
+  /** Fontes escondidas no painel: nenhum pedido foi feito a elas (069). */
+  hidden: PuzzleSourceId[]
 }
 
 export const PAUSE_MS = 2_000
+
+const INCONSISTENT = 'puzzle e solução não combinam'
 
 export type PuzzlesService = {
   collect(): Promise<CollectRun>
@@ -93,7 +98,7 @@ export type PuzzlesDeps = {
   historyDays?: number
   /** Recebe o erro inesperado de um adaptador na coleta, antes de a falha entrar no relatório. */
   onError?: CollectErrorHandler
-  /** Visibilidade das fontes (feature 060); sem ela toda fonte vale visível (CLI de coleta). */
+  /** Visibilidade das fontes (feature 060); sem ela toda fonte vale visível. */
   sourceVisibility?: { isVisible(source: PuzzleSourceId): Promise<boolean> }
   /** Pausa entre pedidos da coleta; injetável para os testes. */
   sleep?: (ms: number) => Promise<void>
@@ -180,7 +185,7 @@ export function createPuzzlesService(deps: PuzzlesDeps): PuzzlesService {
       })) {
         if (!listing.ok) {
           if (listing.reason === 'rate-limited') report.stoppedBy = 'rate-limited'
-          else report.failed.push({ date: today, reason: listing.reason })
+          else report.failed.push({ date: today, reason: listing.reason, detail: listing.detail })
           break
         }
         const { date } = listing
@@ -203,11 +208,11 @@ export function createPuzzlesService(deps: PuzzlesDeps): PuzzlesService {
             report.stoppedBy = 'rate-limited'
             report.pending = [date]
             break
-          } else report.failed.push({ date, reason: fetched.reason })
+          } else report.failed.push({ date, reason: fetched.reason, detail: fetched.detail })
           continue
         }
         if (!isConsistent(fetched)) {
-          report.failed.push({ date, reason: 'unexpected-format' })
+          report.failed.push({ date, reason: 'unexpected-format', detail: INCONSISTENT })
           continue
         }
         const saved = await insertPuzzleIfAbsent(db, {
@@ -260,12 +265,12 @@ export function createPuzzlesService(deps: PuzzlesDeps): PuzzlesService {
           report.pending = missing.slice(index)
           break
         } else {
-          report.failed.push({ date, reason: fetched.reason })
+          report.failed.push({ date, reason: fetched.reason, detail: fetched.detail })
         }
         continue
       }
       if (!isConsistent(fetched)) {
-        report.failed.push({ date, reason: 'unexpected-format' })
+        report.failed.push({ date, reason: 'unexpected-format', detail: INCONSISTENT })
         continue
       }
       const saved = await insertPuzzleIfAbsent(db, {
@@ -280,16 +285,20 @@ export function createPuzzlesService(deps: PuzzlesDeps): PuzzlesService {
 
   return {
     async collect() {
-      const run: CollectRun = { sources: [] }
+      const run: CollectRun = { sources: [], hidden: [] }
       requested = false
       for (const source of sources) {
+        if (sourceVisibility && !(await sourceVisibility.isVisible(source.id))) {
+          run.hidden.push(source.id)
+          continue
+        }
         run.sources.push({ source: source.id, report: await collectSource(source) })
       }
       return run
     },
 
     async getByDate(sourceId, level, date, address) {
-      // A fonte escondida só some das buscas por fonte e data; a coleta e o acesso por id seguem.
+      // A fonte escondida só some da coleta e das buscas por fonte e data; o acesso por id segue.
       if (sourceVisibility && !(await sourceVisibility.isVisible(sourceId))) {
         return { ok: false, reason: 'source-hidden' }
       }

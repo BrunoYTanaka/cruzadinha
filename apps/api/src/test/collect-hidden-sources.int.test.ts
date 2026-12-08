@@ -14,16 +14,19 @@ const { db } = handle
 beforeEach(() => truncateAll(db))
 afterAll(() => handle.close())
 
-describe('coleta com fonte escondida (FR-014)', () => {
-  it('continua salvando a cruzada de uma fonte escondida', async () => {
+describe('coleta com fonte escondida (feature 069)', () => {
+  it('pula a fonte escondida e coleta a visível', async () => {
     const clock = testClock()
     const today = todayInSaoPaulo(clock.now)
+    const hidden = fakeSource(new Map([[today, okResult(today)]]))
+    const visible = fakeSource(new Map([[today, okResult(today, 'cruzadaonline')]]), {
+      id: 'cruzadaonline',
+    })
     const service = createPuzzlesService({
       db,
       clock: clock.now,
-      sources: [fakeSource(new Map([[today, okResult(today)]]))],
-      // A administração escondeu todas as fontes para o público.
-      sourceVisibility: { isVisible: async () => false },
+      sources: [hidden, visible],
+      sourceVisibility: { isVisible: async (id) => id !== 'oglobo' },
       rateLimiter: createRateLimiter(createRateLimitRepository(db)),
       limits: defaultRateLimits,
       historyDays: 0,
@@ -32,7 +35,9 @@ describe('coleta com fonte escondida (FR-014)', () => {
 
     const run = await service.collect()
 
-    expect(run.sources[0]?.report.saved).toEqual([today])
+    expect(run.hidden).toEqual(['oglobo'])
+    expect(hidden.calls).toEqual([])
+    expect(run.sources.map((s) => [s.source, s.report.saved])).toEqual([['cruzadaonline', [today]]])
     expect(await db.select().from(puzzles)).toHaveLength(1)
   })
 })

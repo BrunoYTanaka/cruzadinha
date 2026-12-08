@@ -128,7 +128,7 @@ describe('fonte clube', () => {
     ] as const)('status %s da lista vira %s', async (status, reason) => {
       const routes = { ...goodRoutes(), [CATEGORY]: text('', status) }
       const items = await collect(createClubeSource({ fetch: fakeFetch(routes).fetch }))
-      expect(items).toEqual([{ ok: false, reason, detail: `HTTP ${status}` }])
+      expect(items).toEqual([{ ok: false, reason, detail: `lista: HTTP ${status}` }])
     })
 
     it('erro de rede vira source-down', async () => {
@@ -136,9 +136,7 @@ describe('fonte clube', () => {
         throw new TypeError('fetch failed')
       }) as unknown as typeof globalThis.fetch
       const items = await collect(createClubeSource({ fetch }))
-      expect(items).toEqual([
-        { ok: false, reason: 'source-down', detail: 'falha de rede ou tempo limite' },
-      ])
+      expect(items).toEqual([{ ok: false, reason: 'source-down', detail: 'lista: falha de rede' }])
     })
 
     it('lista sem edição e página sem data são formato inesperado', async () => {
@@ -158,7 +156,7 @@ describe('fonte clube', () => {
         createClubeSource({ fetch: fakeFetch(big).fetch, maxBytes: 1_000 }),
       )
       expect(items).toEqual([
-        { ok: false, reason: 'unexpected-format', detail: 'corpo grande demais' },
+        { ok: false, reason: 'unexpected-format', detail: 'lista: corpo grande demais' },
       ])
     })
 
@@ -187,7 +185,7 @@ describe('fonte clube', () => {
         )
 
         expect(items).toEqual([
-          { ok: false, reason: 'unexpected-format', detail: 'corpo grande demais' },
+          { ok: false, reason: 'unexpected-format', detail: 'lista: corpo grande demais' },
         ])
         expect(cancelled).toHaveBeenCalledTimes(1)
       })

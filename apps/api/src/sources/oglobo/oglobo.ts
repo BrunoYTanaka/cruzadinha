@@ -1,4 +1,5 @@
 import { isoDateSchema, levelSchema, type Level } from '@cruzadinha/shared'
+import { describeFetchError, describeStatus } from '../common/http-detail'
 import type { FetchFailureReason, FetchPuzzleResult, PuzzleSource } from '../types'
 import { agilmenteResponseSchema, errorBodySchema } from './agilmente-schema'
 import { convertAgilmenteResponse } from './convert'
@@ -35,10 +36,10 @@ export function createOgloboSource(options: OgloboSourceOptions = {}): PuzzleSou
         signal: AbortSignal.timeout(timeoutMs),
       })
       if (response.status === 429) return fail('rate-limited', 'HTTP 429')
-      if (response.status >= 500) return fail('source-down', `HTTP ${response.status}`)
+      if (response.status >= 500) return fail('source-down', describeStatus(response))
       text = await response.text()
-    } catch {
-      return fail('source-down', 'falha de rede ou tempo limite')
+    } catch (error) {
+      return fail('source-down', describeFetchError(error))
     }
 
     let body: unknown
@@ -59,7 +60,7 @@ export function createOgloboSource(options: OgloboSourceOptions = {}): PuzzleSou
     }
     if (response.status === 401 || response.status === 403) return { refused: true }
     if (response.status === 404) return fail('unavailable', 'HTTP 404')
-    if (!response.ok) return fail('unexpected-format', `HTTP ${response.status}`)
+    if (!response.ok) return fail('unexpected-format', describeStatus(response))
     if (!isJson) return fail('unexpected-format', 'corpo não é JSON')
 
     const parsed = agilmenteResponseSchema.safeParse(body)

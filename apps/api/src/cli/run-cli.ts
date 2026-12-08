@@ -16,6 +16,7 @@ import {
   createRateLimiter,
 } from '../platform/rate-limit'
 import { createPuzzlesService } from '../modules/puzzles'
+import { createSourcesService } from '../modules/sources'
 import type { PuzzleSource } from '../sources/types'
 
 export type CliDeps = {
@@ -137,6 +138,7 @@ async function collectPuzzles(args: string[], deps: CliDeps): Promise<number> {
     rateLimiter: createRateLimiter(createRateLimitRepository(deps.db)),
     limits: defaultRateLimits,
     historyDays: deps.historyDays,
+    sourceVisibility: createSourcesService({ db: deps.db, clock: deps.clock }),
     // Só nomes e códigos: a mensagem do erro pode trazer parâmetros de consulta ou corpo da fonte.
     onError: ({ source, date, error }) =>
       deps.stderr(
@@ -145,6 +147,9 @@ async function collectPuzzles(args: string[], deps: CliDeps): Promise<number> {
   })
   const run = await puzzles.collect()
 
+  for (const source of run.hidden) {
+    deps.stdout(`[${puzzleSourceNames[source]}] Escondida no painel: coleta pulada.\n`)
+  }
   let failed = false
   for (const { source, report } of run.sources) {
     const name = puzzleSourceNames[source]
@@ -155,8 +160,8 @@ async function collectPuzzles(args: string[], deps: CliDeps): Promise<number> {
     if (report.saved.length > 0) deps.stdout(`Gravados: ${report.saved.join(', ')}\n`)
     // Pulo de propósito (ex.: sem créditos): stdout e nunca "Falhou em", que abre issue (064).
     for (const note of report.notes) deps.stdout(`[${name}] Pulado em ${note}\n`)
-    for (const { date, reason } of report.failed) {
-      deps.stderr(`[${name}] Falhou em ${date}: ${reason}\n`)
+    for (const { date, reason, detail } of report.failed) {
+      deps.stderr(`[${name}] Falhou em ${date}: ${reason}${detail ? ` (${detail})` : ''}\n`)
     }
     if (report.stoppedBy) {
       deps.stderr(
