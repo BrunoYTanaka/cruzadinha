@@ -169,7 +169,9 @@ export function GeneratedSourcePanel({ view }: { view: GeneratedSourceView }) {
   return (
     <>
       <h2 className={styles.title}>{name}</h2>
-      <p className={styles.lead}>Fonte gerada. O jogador vê só o nome da fonte e a dificuldade.</p>
+      <p className={styles.lead}>
+        Fonte gerada. O jogador vê só o nome da fonte e a dificuldade. Escondida, ela não é gerada.
+      </p>
 
       <section className={styles.section} aria-labelledby={`${baseId}-config`}>
         <h3 id={`${baseId}-config`} className={styles.heading}>

@@ -65,7 +65,9 @@ describe('GeneratedSourcePanel: configuração (features 064 e 066)', () => {
     const { container } = setup()
     expect(screen.getByRole('heading', { level: 2, name: 'Casa' })).toBeInTheDocument()
     expect(
-      screen.getByText('Fonte gerada. O jogador vê só o nome da fonte e a dificuldade.'),
+      screen.getByText(
+        'Fonte gerada. O jogador vê só o nome da fonte e a dificuldade. Escondida, ela não é gerada.',
+      ),
     ).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: 'Configuração' })).toBeInTheDocument()
     expect(screen.queryByRole('spinbutton')).toBeNull()
