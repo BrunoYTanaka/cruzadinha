@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.42.0](https://github.com/BrunoYTanaka/cruzadinha/compare/shared-v0.41.0...shared-v0.42.0) (2026-12-07)
+
+
+### Features
+
+* **api:** generate a casa puzzle every day with its own clue style ([266422a](https://github.com/BrunoYTanaka/cruzadinha/commit/266422aa5f81fd68d040b5e190b5cb6056c0d19d))
+* **api:** repair the casa puzzle and give its clues their own style ([cc196c6](https://github.com/BrunoYTanaka/cruzadinha/commit/cc196c67b0cea290b14d30e53de5958a8d3f7445))
+
 ## [0.41.0](https://github.com/BrunoYTanaka/cruzadinha/compare/shared-v0.40.1...shared-v0.41.0) (2026-11-19)
 
 
