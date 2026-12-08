@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.25.0](https://github.com/BrunoYTanaka/cruzadinha/compare/web-v0.24.0...web-v0.25.0) (2026-12-08)
+
+
+### Features
+
+* collect only visible sources and explain failures ([8c3b0c0](https://github.com/BrunoYTanaka/cruzadinha/commit/8c3b0c0586e8d7226d59bb70ace7766f45ba2717))
+* **web:** say that a hidden generated source is not generated ([38f2e9f](https://github.com/BrunoYTanaka/cruzadinha/commit/38f2e9fe91de514e34a943c9714d40bccba881d2))
+
 ## [0.24.0](https://github.com/BrunoYTanaka/cruzadinha/compare/web-v0.23.0...web-v0.24.0) (2026-12-07)
 
 

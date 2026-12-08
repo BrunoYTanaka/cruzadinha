@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.0](https://github.com/BrunoYTanaka/cruzadinha/compare/api-v0.17.0...api-v0.18.0) (2026-12-08)
+
+
+### Features
+
+* **api:** skip hidden sources and explain failures in collect ([16c0102](https://github.com/BrunoYTanaka/cruzadinha/commit/16c0102b4f666a3e89c76cb20477d3ca6db52b80)), closes [#196](https://github.com/BrunoYTanaka/cruzadinha/issues/196)
+* collect only visible sources and explain failures ([8c3b0c0](https://github.com/BrunoYTanaka/cruzadinha/commit/8c3b0c0586e8d7226d59bb70ace7766f45ba2717))
+
 ## [0.17.0](https://github.com/BrunoYTanaka/cruzadinha/compare/api-v0.16.1...api-v0.17.0) (2026-12-07)
 
 

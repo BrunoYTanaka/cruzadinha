@@ -1,5 +1,5 @@
 {
-  "apps/api": "0.17.0",
-  "apps/web": "0.24.0",
+  "apps/api": "0.18.0",
+  "apps/web": "0.25.0",
   "packages/shared": "0.42.0"
 }
