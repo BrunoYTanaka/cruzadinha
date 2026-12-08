@@ -10,7 +10,7 @@
 
 ## Scope
 
-Cobre o papel de admin na conta, a configuração global de cada fonte de cruzadas (visível ou escondida e a posição na ordem das abas) e o registro das alterações feitas pelos admins. `User` já é definido na [DDE-001](./DDE-001-banco-auth-convites.md) e aparece aqui só no campo novo. Esconder uma fonte não apaga cruzadas, progresso nem duelos: só muda o que as telas e rotas públicas mostram.
+Cobre o papel de admin na conta, a configuração global de cada fonte de cruzadas (visível ou escondida e a posição na ordem das abas) e o registro das alterações feitas pelos admins. `User` já é definido na [DDE-001](./DDE-001-banco-auth-convites.md) e aparece aqui só no campo novo. Esconder uma fonte não apaga cruzadas, progresso nem duelos: só muda o que as telas e rotas públicas mostram e o que a coleta busca (069).
 
 ## Source Artifacts
 
@@ -53,7 +53,7 @@ Regras:
 - Sem linhas, vale o padrão de hoje: todas as fontes visíveis na ordem padrão (FR-007). Fonte do código sem linha conta como visível, no fim da ordem.
 - A mudança vale para todas as pessoas e aparece ao público em até 1 minuto (FR-015).
 - Esconder não apaga nada em `Puzzle`, `Progress` nem `Duel` (FR-013).
-- A linha de `casa` (064) nasce com `visible` falso, na maior posição + 1; o admin a liga depois da primeira cruzada gerada. As demais configurações das fontes geradas ficam na [DDE-009](./DDE-009-configuracao-fontes-geradas.md).
+- A linha de `casa` (064) nasce com `visible` falso, na maior posição + 1; o admin precisa ligá-la para a coleta gerar a primeira cruzada (069). As demais configurações das fontes geradas ficam na [DDE-009](./DDE-009-configuracao-fontes-geradas.md).
 
 ### SourceSettingChange
 

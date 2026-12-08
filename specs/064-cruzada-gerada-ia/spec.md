@@ -167,7 +167,7 @@ Sem revisão humana, o modelo pode errar uma dica ou a grafia de uma palavra, e 
 - **FR-024**: Em `/admin`, o administrador MUST ver, para cada fonte gerada, as respostas e dicas da cruzada de hoje (ou que não há cruzada) e quantas chamadas do dia restam.
 - **FR-025**: O administrador MUST poder descartar a cruzada gerada de hoje, com confirmação, só enquanto nenhuma conta tem progresso nela e nenhum x1 a usa; senão o sistema MUST recusar sem mudar nada. Só a cruzada do dia corrente pode ser descartada. Depois do descarte, a próxima coleta MUST tentar gerar outra, respeitando FR-008.
 - **FR-026**: As rotas de revisão e descarte MUST seguir FR-018 (só admin; rota inexistente para os demais).
-- **FR-027**: A visibilidade da fonte gerada (painel de fontes) MUST NOT afetar a geração: escondida, a coleta gera do mesmo jeito.
+- **FR-027**: A visibilidade da fonte gerada (painel de fontes) MUST valer também para a geração: escondida, a coleta não gera (mudou na [069](../069-coleta-fontes-visiveis/spec.md); antes gerava do mesmo jeito).
 - **FR-028**: No ambiente de desenvolvimento, o preparo do banco de exemplo MUST criar a cruzada de hoje da Casa a partir de dados inventados (sem chamar o modelo), deixar a Casa visível e dar papel de admin à conta de teste quando o seed a cria (uma conta que já existe nunca é alterada; use `users set-admin`). Nada disso vale fora do desenvolvimento.
 
 ### Key Entities
