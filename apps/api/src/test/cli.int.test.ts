@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import { sessions, users } from '../platform/db/schema'
+import { sessions, sourceSettings, users } from '../platform/db/schema'
 import { runCli } from '../cli/run-cli'
 import { buildTestApp } from './app'
 import { fakeListedSource, fakeSource, okResult, type FakeSource } from './fake-source'
@@ -185,11 +185,20 @@ describe('puzzles collect', () => {
   })
 
   it('sai com 1 e escreve a falha no stderr quando a fonte cai', async () => {
-    withSource(new Map([[today(), { ok: false, reason: 'source-down', detail: 'corpo-bruto' }]]))
+    withSource(new Map([[today(), { ok: false, reason: 'source-down', detail: 'HTTP 503' }]]))
 
     expect(await cli('puzzles', 'collect')).toBe(1)
-    expect(err).toContain(`[O Globo] Falhou em ${today()}: source-down`)
-    expect(out + err).not.toContain('corpo-bruto')
+    expect(err).toContain(`[O Globo] Falhou em ${today()}: source-down (HTTP 503)\n`)
+  })
+
+  it('pula a fonte escondida sem pedido, diz no stdout e sai com 0 (feature 069)', async () => {
+    await db.insert(sourceSettings).values({ sourceId: 'oglobo', visible: false, position: 0 })
+    withSource(new Map([[today(), { ok: false, reason: 'source-down' }]]))
+
+    expect(await cli('puzzles', 'collect')).toBe(0)
+    expect(out).toContain('[O Globo] Escondida no painel: coleta pulada.')
+    expect(err).toBe('')
+    expect(source.calls).toEqual([])
   })
 
   it('escreve a causa de um erro inesperado do adaptador, só com nomes e códigos', async () => {
@@ -282,7 +291,7 @@ describe('puzzles collect', () => {
     expect(code).toBe(1)
     expect(out).toContain('Coleta O Globo: 1 gravados')
     expect(out).toContain('Coleta Cruzadas Clube: 1 gravados')
-    expect(err).toContain(`[Cruzadas Clube] Falhou em ${today()}: source-down`)
+    expect(err).toContain(`[Cruzadas Clube] Falhou em ${today()}: source-down (x)`)
   })
 
   it('recusa argumento inesperado com o uso', async () => {

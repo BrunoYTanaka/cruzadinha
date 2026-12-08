@@ -1,4 +1,5 @@
 import { isoDateSchema, levelSchema } from '@cruzadinha/shared'
+import { describeFetchError, describeStatus } from '../common/http-detail'
 import { systemClock, type Clock } from '../../platform/lib/clock'
 import { todayInSaoPaulo } from '../../platform/lib/dates'
 import type { FetchFailureReason, FetchPuzzleResult, PuzzleSource } from '../types'
@@ -47,15 +48,15 @@ export function createCruzadasBrasilSource(
         if (response.status === 429) return fail('rate-limited', 'HTTP 429')
         // 403 é o bloqueio da Cloudflare ao endereço do servidor (FR-019), não formato.
         if (response.status === 403 || response.status >= 500) {
-          return fail('source-down', `HTTP ${response.status}`)
+          return fail('source-down', describeStatus(response))
         }
-        if (!response.ok) return fail('unexpected-format', `HTTP ${response.status}`)
+        if (!response.ok) return fail('unexpected-format', describeStatus(response))
         if (Number(response.headers.get('content-length') ?? 0) > maxBytes) {
           return fail('unexpected-format', 'corpo grande demais')
         }
         bytes = await response.arrayBuffer()
-      } catch {
-        return fail('source-down', 'falha de rede ou tempo limite')
+      } catch (error) {
+        return fail('source-down', describeFetchError(error))
       }
 
       if (bytes.byteLength > maxBytes) return fail('unexpected-format', 'corpo grande demais')

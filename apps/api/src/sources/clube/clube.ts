@@ -1,4 +1,5 @@
 import { isoDateSchema, levelSchema } from '@cruzadinha/shared'
+import { describeFetchError, describeStatus } from '../common/http-detail'
 import { readXml } from '../common/xml'
 import type { EditionListing, FetchFailureReason, FetchPuzzleResult, PuzzleSource } from '../types'
 import { convertClube } from './convert'
@@ -54,32 +55,38 @@ export function createClubeSource(options: ClubeSourceOptions = {}): PuzzleSourc
   const timeoutMs = options.timeoutMs ?? 10_000
   const maxBytes = options.maxBytes ?? 1_048_576
 
-  async function get(path: string): Promise<Got> {
+  // `step` abre o detalhe da falha: qual dos pedidos parou.
+  async function get(step: 'lista' | 'página' | 'script', path: string): Promise<Got> {
+    const fail = (reason: FetchFailureReason, detail: string): Got => ({
+      ok: false,
+      reason,
+      detail: `${step}: ${detail}`,
+    })
     try {
       const response = await fetch(`${BASE_URL}${path}`, {
         headers: { 'user-agent': USER_AGENT, accept: 'text/html,application/javascript,*/*' },
         signal: AbortSignal.timeout(timeoutMs),
       })
-      if (response.status === 429) return { ok: false, reason: 'rate-limited', detail: 'HTTP 429' }
+      if (response.status === 429) return fail('rate-limited', 'HTTP 429')
       if (response.status >= 500) {
-        return { ok: false, reason: 'source-down', detail: `HTTP ${response.status}` }
+        return fail('source-down', describeStatus(response))
       }
       if (response.status === 403 || response.status === 404) {
-        return { ok: false, reason: 'unavailable', detail: `HTTP ${response.status}` }
+        return fail('unavailable', describeStatus(response))
       }
       if (!response.ok) {
-        return { ok: false, reason: 'unexpected-format', detail: `HTTP ${response.status}` }
+        return fail('unexpected-format', describeStatus(response))
       }
       if (Number(response.headers.get('content-length') ?? 0) > maxBytes) {
-        return { ok: false, reason: 'unexpected-format', detail: 'corpo grande demais' }
+        return fail('unexpected-format', 'corpo grande demais')
       }
       const text = await readText(response, maxBytes)
       if (text === undefined) {
-        return { ok: false, reason: 'unexpected-format', detail: 'corpo grande demais' }
+        return fail('unexpected-format', 'corpo grande demais')
       }
       return { ok: true, text }
-    } catch {
-      return { ok: false, reason: 'source-down', detail: 'falha de rede ou tempo limite' }
+    } catch (error) {
+      return fail('source-down', describeFetchError(error))
     }
   }
 
@@ -89,7 +96,7 @@ export function createClubeSource(options: ClubeSourceOptions = {}): PuzzleSourc
     date: string,
     author: string | null,
   ): Promise<FetchPuzzleResult> {
-    const script = await get(scriptPath)
+    const script = await get('script', scriptPath)
     if (!script.ok) return fail(script.reason, script.detail)
     const data = await readPuzzleData(script.text, options.sandbox)
     if (!data.ok) return fail('unexpected-format', data.detail)
@@ -114,7 +121,7 @@ export function createClubeSource(options: ClubeSourceOptions = {}): PuzzleSourc
 
     async *listRecent({ oldestDate, beforeRequest }): AsyncGenerator<EditionListing> {
       await beforeRequest?.()
-      const list = await get(CATEGORY_PATH)
+      const list = await get('lista', CATEGORY_PATH)
       if (!list.ok) {
         yield { ok: false, reason: list.reason, detail: list.detail }
         return
@@ -129,7 +136,7 @@ export function createClubeSource(options: ClubeSourceOptions = {}): PuzzleSourc
       while (path !== null && visited.size < MAX_EDITIONS) {
         visited.add(path)
         await beforeRequest?.()
-        const page = await get(path)
+        const page = await get('página', path)
         if (!page.ok) {
           yield { ok: false, reason: page.reason, detail: page.detail }
           return

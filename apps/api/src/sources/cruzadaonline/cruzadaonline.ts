@@ -1,4 +1,5 @@
 import { isoDateSchema, levelSchema } from '@cruzadinha/shared'
+import { describeFetchError, describeStatus } from '../common/http-detail'
 import { systemClock, type Clock } from '../../platform/lib/clock'
 import { todayInSaoPaulo } from '../../platform/lib/dates'
 import type { FetchFailureReason, FetchPuzzleResult, PuzzleSource } from '../types'
@@ -47,18 +48,18 @@ export function createCruzadaOnlineSource(options: CruzadaOnlineSourceOptions = 
           signal: AbortSignal.timeout(timeoutMs),
         })
         if (response.status === 429) return fail('rate-limited', 'HTTP 429')
-        if (response.status >= 500) return fail('source-down', `HTTP ${response.status}`)
+        if (response.status >= 500) return fail('source-down', describeStatus(response))
         // A CDN responde 403 (AccessDenied) para um arquivo que não existe.
         if (response.status === 403 || response.status === 404) {
-          return fail('unavailable', `HTTP ${response.status}`)
+          return fail('unavailable', describeStatus(response))
         }
-        if (!response.ok) return fail('unexpected-format', `HTTP ${response.status}`)
+        if (!response.ok) return fail('unexpected-format', describeStatus(response))
         if (Number(response.headers.get('content-length') ?? 0) > maxBytes) {
           return fail('unexpected-format', 'corpo grande demais')
         }
         text = await response.text()
-      } catch {
-        return fail('source-down', 'falha de rede ou tempo limite')
+      } catch (error) {
+        return fail('source-down', describeFetchError(error))
       }
 
       if (Buffer.byteLength(text) > maxBytes) {

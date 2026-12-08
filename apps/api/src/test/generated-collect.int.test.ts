@@ -85,7 +85,15 @@ function collect(env: Record<string, string> = {}, others = [fakeSource()]) {
 
 const casaRows = () => db.select().from(puzzles).where(eq(puzzles.source, 'casa'))
 
+// A Casa nasce escondida, e a coleta pula fonte escondida (feature 069).
+const showCasa = () =>
+  db.insert(sourceSettings).values({ sourceId: 'casa', visible: true, position: 0 })
+
 describe('coleta da Casa (feature 064)', () => {
+  beforeEach(async () => {
+    await showCasa()
+  })
+
   it('grava a cruzada de hoje e, de novo no mesmo dia, não chama o modelo', async () => {
     replies = [good()]
     expect(await collect()).toBe(0)
@@ -113,11 +121,14 @@ describe('coleta da Casa (feature 064)', () => {
     expect(modelCalls).toBeLessThanOrEqual(6)
   })
 
-  it('gera também com a Casa escondida no painel (FR-027)', async () => {
-    await db.insert(sourceSettings).values({ sourceId: 'casa', visible: false, position: 0 })
-    replies = [good()]
+  it('escondida ou sem configuração, não gera nem gasta chamada (feature 069)', async () => {
+    await db.update(sourceSettings).set({ visible: false })
     expect(await collect()).toBe(0)
-    expect(await casaRows()).toHaveLength(1)
+    await db.delete(sourceSettings)
+    expect(await collect()).toBe(0)
+    expect(out).toContain('[Casa] Escondida no painel: coleta pulada.')
+    expect(modelCalls).toBe(0)
+    expect(await db.select().from(rateLimitAttempts)).toHaveLength(0)
   })
 
   it('uma falha da Casa não impede as outras fontes', async () => {
@@ -128,6 +139,10 @@ describe('coleta da Casa (feature 064)', () => {
 })
 
 describe('coleta da Casa para sem barulho (US3)', () => {
+  beforeEach(async () => {
+    await showCasa()
+  })
+
   it('402: uma chamada, "Pulado em ... sem créditos" no stdout e exit 0', async () => {
     replies = [{ status: 402, body: {} }]
     expect(await collect()).toBe(0)
@@ -148,14 +163,14 @@ describe('coleta da Casa para sem barulho (US3)', () => {
   it('401: "Falhou em ... refused" e exit 1', async () => {
     replies = [{ status: 401, body: {} }]
     expect(await collect()).toBe(1)
-    expect(err).toContain(`[Casa] Falhou em ${today()}: refused`)
+    expect(err).toContain(`[Casa] Falhou em ${today()}: refused (HTTP 401)`)
     expect(out + err).not.toContain('chave-de-teste')
   })
 })
 
 describe('GET /api/puzzles da Casa', () => {
   it('sem cruzada salva responde indisponível sem chamar o modelo; com ela, entrega', async () => {
-    await db.insert(sourceSettings).values({ sourceId: 'casa', visible: true, position: 0 })
+    await showCasa()
     const app = buildTestApp({ database: db, clock: clock.now })
     const url = `/api/puzzles?date=${today()}&source=casa`
     expect((await app.inject({ method: 'GET', url })).statusCode).toBe(404)

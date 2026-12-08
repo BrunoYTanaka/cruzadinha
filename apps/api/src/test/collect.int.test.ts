@@ -114,7 +114,9 @@ describe('collect (só o dia de hoje)', () => {
     const { service } = serviceWith(new Map([[today(), broken]]))
     const report = only(await service.collect())
 
-    expect(report.failed).toEqual([{ date: today(), reason: 'unexpected-format' }])
+    expect(report.failed).toEqual([
+      { date: today(), reason: 'unexpected-format', detail: 'puzzle e solução não combinam' },
+    ])
     expect(await db.select().from(puzzles)).toHaveLength(0)
   })
 })
@@ -465,7 +467,9 @@ describe('collect (fonte que lista edições, feature 030)', () => {
     const source = fakeListedSource([{ date, result: broken }])
     const report = lastReport(await withListed(source).collect())
 
-    expect(report.failed).toEqual([{ date, reason: 'unexpected-format' }])
+    expect(report.failed).toEqual([
+      { date, reason: 'unexpected-format', detail: 'puzzle e solução não combinam' },
+    ])
     expect(await db.select().from(puzzles)).toHaveLength(0)
   })
 
@@ -487,7 +491,7 @@ describe('collect (fonte que lista edições, feature 030)', () => {
       failure: { ok: false, reason: 'source-down', detail: 'x' },
     })
     expect(lastReport(await withListed(down).collect()).failed).toEqual([
-      { date: today(), reason: 'source-down' },
+      { date: today(), reason: 'source-down', detail: 'x' },
     ])
     const limited = fakeListedSource([], {
       failure: { ok: false, reason: 'rate-limited', detail: 'HTTP 429' },
